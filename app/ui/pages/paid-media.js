@@ -33,7 +33,7 @@
   const kpiName = c => isEcom(c) ? 'ROAS' : 'Cost per lead';
   function chanOpps(c, id) {
     const open = activeRecs(c).filter(r => r.platform === id && r.fox === 'paid');
-    const held = c.model.recs.filter(r => r.held && r.platform === id).map(r => ({ title: r.title, text: r.held.text }))
+    const held = c.model.recs.filter(r => r.held && r.platform === id).map(r => ({ title: r.title, text: r.held.text, area: areaOf(r) }))
       .concat(c.model.held.filter(h => h.platform === id).map(h => ({ title: h.title, text: h.text })));
     return { open, held, value: open.filter(r => r.unit === 'saved' || r.unit === 'revenue').reduce((s, r) => s + r.valuePerDay, 0) };
   }
@@ -118,7 +118,7 @@
     const areas = AREAS.map((a, i) => {
       const covered = a.covered.includes(id);
       const list = op.open.filter(r => areaOf(r) === a.id);
-      const held = [];
+      const held = covered ? op.held.filter(h => h.area === a.id) : [];
       let body;
       if (!covered) body = `<div class="area-empty"><b>Not covered in v1.</b> ${esc((a.later && a.later[id]) || 'Planned for a later version.')}</div>`;
       else if (!list.length && !held.length) body = `<div class="area-empty" style="color:var(--good)">${I.check.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:6px"')}Nothing found in ${perTxt(c)}.</div>`;
@@ -143,7 +143,7 @@
       ${statusStrip(c)}
       ${kpis}
       ${id === 'gads' ? readinessSection(c) : ''}
-      <section class="sec"><div class="sec-head"><div class="lead"><span class="eyebrow">Optimization areas</span><span>${op.open.length} open opportunit${op.open.length === 1 ? 'y' : 'ies'}${op.value ? `, worth about +${m(op.value, c)}/day` : ''}. Every rule is a draft until our media lead signs it off.</span></div></div>${(() => { const fx = activeRecs(c).filter(r => r.platform === id && (r.fox === 'analytics' || r.fox === 'engineer')); if (!fx.length && !op.held.length) return ''; return `<div class="callout" style="margin:0 0 14px"><b>Measurement first.</b> ${fx.length ? `${fx.length} open tracking fix${fx.length === 1 ? '' : 'es'} affect${fx.length === 1 ? 's' : ''} ${esc(ch.name)}: ${fx.map(r => `<a href="#recs" data-goto="${r.id}">${esc(r.title)}</a>`).join(', ')}. ` : ''}${op.held.map(h => esc(h.title) + '. ').join('')}They’re handled by the <a href="#analytics/${ch.ep}">Data Fox</a> and the <a href="#engineer">Engineer Fox</a>, and come first in All actions.</div>`; })()}<div class="areas">${areas}</div></section>
+      <section class="sec"><div class="sec-head"><div class="lead"><span class="eyebrow">Optimization areas</span><span>${op.open.length} open opportunit${op.open.length === 1 ? 'y' : 'ies'}${op.value ? `, worth about +${m(op.value, c)}/day` : ''}. Every rule is a draft until our media lead signs it off.</span></div></div>${(() => { const fx = activeRecs(c).filter(r => r.platform === id && (r.fox === 'analytics' || r.fox === 'engineer')); const mh = op.held.filter(h => h.area !== 'setup'); if (!fx.length && !mh.length) return ''; return `<div class="callout" style="margin:0 0 14px"><b>Measurement first.</b> ${fx.length ? `${fx.length} open tracking fix${fx.length === 1 ? '' : 'es'} affect${fx.length === 1 ? 's' : ''} ${esc(ch.name)}: ${fx.map(r => `<a href="#recs" data-goto="${r.id}">${esc(r.title)}</a>`).join(', ')}. ` : ''}${mh.map(h => esc(h.title) + '. ').join('')}They’re handled by the <a href="#analytics/${ch.ep}">Data Fox</a> and the <a href="#engineer">Engineer Fox</a>, and come first in All actions.</div>`; })()}<div class="areas">${areas}</div></section>
       <section class="sec"><div class="sec-head"><div class="lead"><span class="eyebrow">Campaigns</span><span>${perCap(c)}. ${c.cfg.convNoun[0].toUpperCase() + c.cfg.convNoun.slice(1)} under each rule, so you can see when a verdict depends on the rule.</span></div></div>${camp}</section>
       ${footnote()}</div>`;
   }

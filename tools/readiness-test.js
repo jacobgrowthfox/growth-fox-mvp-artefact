@@ -8,7 +8,7 @@ const { makeDocs, PROFILE_FULL } = require('./fixtures/hue-therapy');
 
 const APP = path.join(__dirname, '..', 'app');
 const ENGINE = ['engine/core.js', 'data/clients.js', 'data/endpoints.js', 'data/engineer.js', 'engine/engineer.js', 'engine/real-data.js', 'engine/generate.js',
-  'engine/rules.js', 'engine/rubric.js', 'engine/scans.js', 'engine/period-findings.js', 'engine/readiness.js', 'engine/format.js'];
+  'engine/rules.js', 'engine/rubric.js', 'engine/scans.js', 'engine/period-findings.js', 'engine/readiness.js', 'engine/setup-actions.js', 'engine/format.js'];
 
 function engine() {
   const ctx = vm.createContext({ console, Date, Math, Intl });
@@ -114,6 +114,38 @@ expect('8 not provisional', ready.rd.stage.provisional, false);
   const p = GF.profileOf('hue-therapy');
   expect('11 empty answers become empty', [p.fields.services.state, p.fields.markets.state], ['empty', 'empty']);
   expect('11 profile fields', Object.keys(p.fields), ['services', 'priorities', 'objectives', 'customers', 'markets', 'customerValue']); }
+
+// 12. Campaign & account setup pilot actions (engine/setup-actions.js) on the fixture, tweaked into each scenario.
+{ const tweak = (d, { dates }) => {
+    const camps = Object.values(d).filter(v => v && v.camps).flatMap(v => Object.entries(v.camps));
+    // Conversion signal: 4 days with more conversions than clicks on campaign 111
+    for (const [cid, s] of camps) if (cid === '111') s.d.forEach((x, j) => { if (dates.indexOf(x) >= 40 && dates.indexOf(x) < 44) s.conv[j] = s.clicks[j] + 3; });
+    // Delivery gap: two Saturdays without rows (any campaign), with spending neighbours
+    const sats = dates.filter((x, i) => i > 30 && i < 90 && new Date(x + 'T12:00:00').getDay() === 6).slice(0, 2);
+    for (const [, s] of camps) for (let j = s.d.length - 1; j >= 0; j--) if (sats.includes(s.d[j])) for (const f of Object.keys(s)) s[f].splice(j, 1);
+    // Budget loss large enough to consider a budget test
+    for (const [, s] of camps) s.lost = s.lost.map((v, j) => s.clicks[j] * 5);
+    // Negatives: a brand term and an offered service
+    d['settings-now'].campaignNegatives.push({ campaign: '111', text: 'hue therapy', status: 'ENABLED' }, { campaign: '111', text: 'couples therapy', status: 'ENABLED' });
+    return sats; };
+  let sats = null;
+  const r = run({ tweak: (d, h) => { sats = tweak(d, h); } }), { GF, cfg } = r, days = GF.END;
+  const from = new Date(days - 119 * GF.DAY); from.setHours(0, 0, 0, 0);
+  const out = GF.setupActions(cfg, from.getTime(), new Date(days).setHours(0, 0, 0, 0), r.prof), byRec = k => out.recs.filter(x => x.record === GF.SETUP_PILOT.records[k]);
+  expect('12 verify-signal fires', byRec('verify').length, 1);
+  expect('12 delivery gap names both Saturdays', byRec('diagnose').some(x => /2 Saturdays/.test(x.title)), true);
+  expect('12 days without rows are not zero', byRec('diagnose')[0].evidence.rows.filter(x => x[1] === 'No data').length >= 2, true);
+  expect('12 negatives vs services', byRec('negative').length === 1 && /Couples therapy/.test(byRec('negative')[0].observe), true);
+  expect('12 brand exclusion with no destination', byRec('brand').length, 1);
+  const b = byRec('budget')[0];
+  expect('12 budget test held by its prerequisites', [!!b, !!(b && b.held), b && b.prereqs.find(p => p.label === 'Conversion signal verified').state], [true, true, 'unsatisfied']);
+  expect('12 held budget test takes over the budget-limited finding', out.suppress, ['pm.1.setup.search_budget_limited']);
+  expect('12 every observation has a scope', out.observations.every(o => ['historical_metric', 'effective_setting', 'latest_snapshot', 'business_input'].includes(o.scope)), true);
+  // Verified facts in the account config satisfy prerequisites; they never come from the rule itself
+  cfg.account.verified.conversionSignal = { on: '2027-01-10', note: 'test booking recorded once' };
+  const b2 = GF.setupActions(cfg, from.getTime(), new Date(days).setHours(0, 0, 0, 0), r.prof).recs.find(x => x.record === GF.SETUP_PILOT.records.budget);
+  expect('12 verified signal satisfies the prerequisite', b2.prereqs.find(p => p.label === 'Conversion signal verified').state, 'satisfied');
+  expect('12 budget still held on unknown cost and cap', !!b2.held, true); void sats; }
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

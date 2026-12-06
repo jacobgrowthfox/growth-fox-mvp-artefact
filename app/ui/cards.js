@@ -32,11 +32,26 @@
   };
   const checkChip = r => {
     if (r.fox !== 'paid') return '';
+    if (r.record) return `<span class="chip checkchip ck-teal" title="${esc('Decision-intelligence record ' + r.record)}">${esc(PILOT_NAME[r.record] || 'Setup pilot')}</span>`; // a Campaign & account setup pilot action
     if (r.gate && !r.check) return `<span class="chip checkchip ck-green" title="Stage 1 baseline">Baseline</span>`; // a step that unlocks baseline checks
     const name = r.check && GF.PM_CHECKS[r.check];
     return name ? `<span class="chip checkchip ck-${CHECK_HUE[r.check] || 'slate'}" title="${esc(r.check)}">${esc(name)}</span>`
       : `<span class="chip checkchip off" title="${esc('Not in rubric: ' + (r.checkNote || 'app rule'))}">Not in rubric</span>`;
   };
+  // Campaign & account setup pilot: the action record's short name, and the prerequisite and evidence blocks on its card
+  const PILOT_NAME = { 'cand-verify-conversion-signal': 'Verify conversion signal', 'cand-diagnose-limited-delivery': 'Diagnose limited delivery', 'cand-correct-unintended-negative': 'Unintended negative',
+    'cand-tighten-wasteful-search-coverage': 'Wasteful search coverage', 'cand-adjust-binding-bid-constraint': 'Binding bid constraint', 'cand-test-budget-increase': 'Budget increase test', 'cand-restore-brand-routing': 'Brand routing' };
+  const PRE_STATE = { satisfied: ['good', 'Met'], unsatisfied: ['bad', 'Not met'], unknown: ['warn', 'Unknown'], independent: ['neutral', 'Not needed'] };
+  function prereqBlock(r) {
+    if (!r.record || (!(r.prereqs || []).length && !(r.unlocks || []).length)) return '';
+    const rows = (r.prereqs || []).map(p => { const [cls, lbl] = PRE_STATE[p.state] || PRE_STATE.unknown;
+      return `<li><span class="chip ${cls}">${lbl}</span><span><b>${esc(p.label)}.</b> ${esc(p.why)}${p.check && p.state !== 'satisfied' && p.state !== 'independent' ? ` <span class="pre-check">Check: ${esc(p.check)}.</span>` : ''}</span></li>`; }).join('');
+    return `<div class="prereqs"><div class="eyebrow">${rows ? 'Before this can go ahead' : 'What waits on this'}</div>${rows ? `<ul>${rows}</ul>` : ''}${(r.unlocks || []).length ? `<p class="pre-unlocks">${esc(r.unlocks.join(', '))}.</p>` : ''}</div>`;
+  }
+  function obsBlock(r) {
+    if (!(r.observations || []).length) return '';
+    return `<div class="obs"><div class="eyebrow">Evidence used</div><ul>${r.observations.map(o => `<li><span class="obs-scope sc-${esc(o.scope)}">${esc(o.scopeLabel)}</span><div><b>${esc(o.what)}</b><span class="obs-src">${esc(o.dates)} · ${esc(o.source)} · ${esc(o.status)}</span>${o.limits.length ? `<span class="obs-lim">${esc(o.limits.join(' '))}</span>` : ''}</div></li>`).join('')}</ul></div>`;
+  }
   // Confidence levels from the Analytical Framework
   const CONF_LABEL = { certain: 'High', strong: 'High', moderate: 'Medium', investigate: 'Low · investigate' };
   const CONF_WHY = {
@@ -47,7 +62,7 @@
   };
   function unitLabel(unit) { return unit === 'revenue' ? 'revenue per day' : unit === 'dq' ? 'data quality points' : unit === 'cov' ? 'coverage points' : 'saved per day'; }
   function impactText(c, unit, v) { return unit === 'cov' ? `+${v} pts coverage` : unit === 'dq' ? `+${ptsTxt(v)} data quality` : unit === 'none' ? '—' : `+${m(v, c)} ${unit === 'revenue' ? 'revenue' : 'saved'}/day`; }
-  const AGENT = { baseline: 'Baseline step', 'setup-scan': 'Period check', settings: 'Settings check', 'spend-scan': 'Spend & optimization check', 'segment-scan': 'Segment check', 'spend-watch': 'Spend-Watch', 'paid-search': 'Paid-Search', creative: 'Creative & LP', setup: 'Setup check', audience: 'Audiences', trend: 'Spend trend', engineer: 'Arrival check', volume: 'Volume check', gap: 'Client vs server', connect: 'New source', tracking: 'Tracking', investigate: 'Investigate' };
+  const AGENT = { 'setup-pilot': 'Setup check (pilot)', baseline: 'Baseline step', 'setup-scan': 'Period check', settings: 'Settings check', 'spend-scan': 'Spend & optimization check', 'segment-scan': 'Segment check', 'spend-watch': 'Spend-Watch', 'paid-search': 'Paid-Search', creative: 'Creative & LP', setup: 'Setup check', audience: 'Audiences', trend: 'Spend trend', engineer: 'Arrival check', volume: 'Volume check', gap: 'Client vs server', connect: 'New source', tracking: 'Tracking', investigate: 'Investigate' };
   // Growth bets show a range, labelled as an estimate; cuts and fixes show one observed figure.
   const nice = v => { const a = Math.abs(v), st = a >= 1000 ? 100 : a >= 200 ? 10 : a >= 50 ? 5 : 1; return Math.round(v / st) * st; };
   function betRange(c, r, per) { const k = per === 'month' ? 30 : 1, a = m(nice(r.lo * k), c), b = m(nice(r.hi * k), c); return `≈ +${c.cfg.currency === 'DKK' ? a.replace(' kr', '') : a}–${c.cfg.currency === 'DKK' ? b : b.replace('€', '')}`; }
@@ -263,12 +278,13 @@
       <div class="why${whyOpen ? ' open' : ''}"><button type="button" class="why-h" data-act="why" data-id="${esc(r.id)}" aria-expanded="${whyOpen}" aria-controls="${whyId}"><svg class="why-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5V9.5M5.5 13.5V7M8.5 13.5V10.5"/><circle cx="11" cy="5.25" r="2.75"/><path d="M13 7.25 14.75 9"/></svg><span class="why-t"><b>Analysis</b>${whyOpen ? '' : `<span class="why-pv">${esc(String(r.observe || '').split(/(?<=[.!?])\s/)[0])}</span>`}</span><svg class="why-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
         <div class="why-b" id="${whyId}"${whyOpen ? '' : ' hidden'}><p><b>What we see.</b> ${esc(r.observe)} ${r.labels.spend ? om(r.labels.spend) : ''} ${r.labels.conv ? om(r.labels.conv) : ''}</p><p><b>What it means.</b> ${esc(r.means)}</p>${r.hypothesis && r.hypothesis !== r.means && !r.observe.includes(r.hypothesis) ? `<p><b>Our hypothesis.</b> ${esc(r.hypothesis)}</p>` : ''}<p><b>What to expect.</b> ${esc(r.expect)}</p></div></div>
       <div class="todo"><svg class="todo-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8h5.25M8.25 5.75 10.5 8l-2.25 2.25"/></svg><span><span class="todo-k">${inv ? 'Next step' : 'Recommended action'}</span>${esc(r.action)}</span></div>
-      ${opts.detail && !st ? `<div class="done-row">${doneBtn(c, r)}</div>` : ''}
+      ${opts.detail && !st && !r.held ? `<div class="done-row">${doneBtn(c, r)}</div>` : ''}
+      ${prereqBlock(r)}
       ${r.success ? `<div class="success">${I.target}<span><b>How we’ll know it worked.</b> ${esc(r.success)}</span></div>` : ''}
       ${r.ticket && c.status['note-' + r.id] && c.status['note-' + r.id].notes ? `<div class="notes"><b>Context</b>${c.status['note-' + r.id].notes.map(nt => `<p>${esc(nt.text)} <small>${new Date(nt.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></p>`).join('')}</div>` : ''}
       ${r.rule ? `<div class="ruleline">${I.pulse}<span><b>Rule${r.draft ? ' · draft, to validate with our media lead' : ''}.</b> ${esc(r.rule)}</span></div>` : ''}
       ${r.caveat ? `<div class="caveat">${I.alert.replace('<svg', '<svg width="14" height="14"')}${esc(r.caveat)}</div>` : ''}
-      ${open && !st ? evidenceTable(c, r) : ''}
+      ${open && !st ? obsBlock(r) + evidenceTable(c, r) : ''}
       ${foot}
     </article>`;
   }

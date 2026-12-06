@@ -156,6 +156,16 @@
       daysConnected: 90, spendWatchMin: 1000, convNoun: 'leads', convNounOne: 'lead', leadSource: 'conversions recorded by Google Ads',
       foxes: ['paid'], revModels: ['lead'],
       defaultRange: { from: '2024-09-01', to: '2025-04-30' }, // the period the header picker opens on
+      // Account configuration read by the Campaign & account setup rules (engine/setup-actions.js). Rules stay generic; account facts live here.
+      // null = not known yet: the rules treat it as an unknown prerequisite and surface the check, never assume it.
+      account: {
+        maturity: 'establish_baseline', timeZone: 'Europe/Copenhagen', customerId: null, campaignIds: ['21627468363', '17561948109'],
+        analysisWindow: { from: '2024-09-01', to: '2025-04-30', why: 'What to verify or change before Hue Therapy runs ads again' },
+        brandTerms: ['hue therapy'],
+        thresholds: { acceptableCostPerQualifiedEnquiry: null, approvedMonthlyBudget: null }, // DKK
+        policies: { paidBrand: null, schedule: null },
+        verified: { conversionSignal: null, searchTermsReviewed: null }, // e.g. { on: '2027-01-10', note: 'Test booking recorded once on the primary action' }
+      },
       campaigns: [], searchTerms: [],
       sources: [{ name: 'Google Ads', kind: 'Ad platform', status: 'healthy', sync: 'daily, via BigQuery' }],
       quarantine: [], anomalies: [], history: [], checks: [],
