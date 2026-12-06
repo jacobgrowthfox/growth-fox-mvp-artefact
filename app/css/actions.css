@@ -85,3 +85,18 @@
 .obs-src { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .obs-lim { color: var(--faint); font-size: 13px; }
 @media (max-width: 640px) { .prereqs li, .obs li { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Actions that come after others: ranked below everything that can be done now, muted, with an "After:" line */
+.after-cue { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 13px; color: var(--warn-ink); line-height: 1.45; }
+.after-cue svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+.after-cue b { font-weight: 600; }
+.after-cue a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.after-cue i { font-style: normal; margin: 0 6px; color: var(--faint); }
+.after-cue em { font-style: normal; color: var(--muted); }
+.after-div { list-style: none; display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.after-div::before, .after-div::after { content: ''; flex: 1; border-top: 1px dashed var(--border-strong); }
+li.after { background: var(--surface-2); border-radius: 12px; border-left: 3px dashed var(--border-strong); }
+li.after .t, li.after .opp-a { color: var(--ink-2); }
+li.after .imp { opacity: .75; }
+.rec.after { background: var(--surface-2); border-style: dashed; }
+.rec.after h3 a { color: var(--ink-2); }

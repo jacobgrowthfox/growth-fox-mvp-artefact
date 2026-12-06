@@ -138,14 +138,16 @@ expect('8 not provisional', ready.rd.stage.provisional, false);
   expect('12 negatives vs services', byRec('negative').length === 1 && /Couples therapy/.test(byRec('negative')[0].observe), true);
   expect('12 brand exclusion with no destination', byRec('brand').length, 1);
   const b = byRec('budget')[0];
-  expect('12 budget test held by its prerequisites', [!!b, !!(b && b.held), b && b.prereqs.find(p => p.label === 'Conversion signal verified').state], [true, true, 'unsatisfied']);
-  expect('12 held budget test takes over the budget-limited finding', out.suppress, ['pm.1.setup.search_budget_limited']);
+  expect('12 budget test comes after its prerequisites', [!!b, !!(b && b.after), b && b.prereqs.find(p => p.label === 'Conversion signal verified').state, !!(b && b.held)], [true, true, 'unsatisfied', false]);
+  expect('12 it ranks below every action that can be done now', out.recs.filter(x => !x.after).every(x => x.score > b.score), true);
+  expect('12 its first step links to the conversion check', b.after[0].rec, byRec('verify')[0].id);
+  expect('12 the budget test takes over the budget-limited finding', out.suppress, ['pm.1.setup.search_budget_limited']);
   expect('12 every observation has a scope', out.observations.every(o => ['historical_metric', 'effective_setting', 'latest_snapshot', 'business_input'].includes(o.scope)), true);
   // Verified facts in the account config satisfy prerequisites; they never come from the rule itself
   cfg.account.verified.conversionSignal = { on: '2027-01-10', note: 'test booking recorded once' };
   const b2 = GF.setupActions(cfg, from.getTime(), new Date(days).setHours(0, 0, 0, 0), r.prof).recs.find(x => x.record === GF.SETUP_PILOT.records.budget);
   expect('12 verified signal satisfies the prerequisite', b2.prereqs.find(p => p.label === 'Conversion signal verified').state, 'satisfied');
-  expect('12 budget still held on unknown cost and cap', !!b2.held, true); void sats; }
+  expect('12 still after: cost and cap unknown', b2.after.map(x => x.text), ['Agree an acceptable cost per qualified enquiry', 'Agree a monthly budget cap', 'Add and review the period’s search terms']); void sats; }
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

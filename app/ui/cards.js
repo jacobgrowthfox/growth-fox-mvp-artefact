@@ -45,9 +45,17 @@
   function prereqBlock(r) {
     if (!r.record || (!(r.prereqs || []).length && !(r.unlocks || []).length)) return '';
     const rows = (r.prereqs || []).map(p => { const [cls, lbl] = PRE_STATE[p.state] || PRE_STATE.unknown;
-      return `<li><span class="chip ${cls}">${lbl}</span><span><b>${esc(p.label)}.</b> ${esc(p.why)}${p.check && p.state !== 'satisfied' && p.state !== 'independent' ? ` <span class="pre-check">Check: ${esc(p.check)}.</span>` : ''}</span></li>`; }).join('');
+      return `<li><span class="chip ${cls}">${lbl}</span><span><b>${esc(p.label)}.</b> ${esc(p.why)}${p.check && p.state !== 'satisfied' && p.state !== 'independent' ? ` <span class="pre-check">${p.step && p.step.rec ? `<a href="#action/${encodeURIComponent(p.step.rec)}">${esc(p.step.text)}</a>` : `Check: ${esc(p.check)}`}.</span>` : ''}</span></li>`; }).join('');
     return `<div class="prereqs"><div class="eyebrow">${rows ? 'Before this can go ahead' : 'What waits on this'}</div>${rows ? `<ul>${rows}</ul>` : ''}${(r.unlocks || []).length ? `<p class="pre-unlocks">${esc(r.unlocks.join(', '))}.</p>` : ''}</div>`;
   }
+  // An action that comes after others: the steps first, linked to their action where there is one (ranks: id → number in this list)
+  function afterCue(r, ranks) {
+    if (!(r.after || []).length) return '';
+    const step = s => s.rec ? `<a href="#action/${encodeURIComponent(s.rec)}">${ranks && ranks[s.rec] ? `#${ranks[s.rec]} ` : ''}${esc(s.text)}</a>` : `<span>${esc(s.text)}${s.who ? ` <em>(${esc(s.who)})</em>` : ''}</span>`;
+    return `<div class="after-cue"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5v6.5a2 2 0 0 0 2 2h7"/><path d="m10.5 8.5 2.5 2.5-2.5 2.5"/></svg><span><b>After:</b> ${r.after.map(step).join('<i aria-hidden="true">·</i>')}</span></div>`;
+  }
+  // The divider shown once, above the first action that comes after others
+  const afterDivider = tag => `<${tag} class="after-div" role="presentation"><span>Next, once the steps above are done</span></${tag}>`;
   function obsBlock(r) {
     if (!(r.observations || []).length) return '';
     return `<div class="obs"><div class="eyebrow">Evidence used</div><ul>${r.observations.map(o => `<li><span class="obs-scope sc-${esc(o.scope)}">${esc(o.scopeLabel)}</span><div><b>${esc(o.what)}</b><span class="obs-src">${esc(o.dates)} · ${esc(o.source)} · ${esc(o.status)}</span>${o.limits.length ? `<span class="obs-lim">${esc(o.limits.join(' '))}</span>` : ''}</div></li>`).join('')}</ul></div>`;
@@ -273,12 +281,12 @@
           ${primary}
         </div></div>`;
     }
-    return `<article class="rec ${top && !st ? 'top' : ''} ${inv ? 'inv' : ''} ${st ? 'done' : ''}" id="rec-${r.id}" style="${foxVars(r.fox)}">
-      <div class="rec-head"><div>${foxSvg(r.fox)}<div style="min-width:0"><div class="tags"><span class="foxchip">${FOX[r.fox].name}</span>${confBadge(r)}${checkChip(r)}${r.asOf ? `<span class="asof">${esc(r.asOf)}</span>` : ''}</div><h3><a class="rec-t" href="#action/${encodeURIComponent(r.id)}">${esc(r.title)}</a></h3>${r.eligibility && r.eligibility.state === 'qualified' ? `<p class="qual-note">${esc(r.eligibility.text)}</p>` : ''}</div></div>${outcome(c, r)}</div>
+    return `<article class="rec ${top && !st ? 'top' : ''} ${inv ? 'inv' : ''} ${st ? 'done' : ''} ${r.after ? 'after' : ''}" id="rec-${r.id}" style="${foxVars(r.fox)}">
+      <div class="rec-head"><div>${foxSvg(r.fox)}<div style="min-width:0"><div class="tags"><span class="foxchip">${FOX[r.fox].name}</span>${confBadge(r)}${checkChip(r)}${r.asOf ? `<span class="asof">${esc(r.asOf)}</span>` : ''}</div><h3><a class="rec-t" href="#action/${encodeURIComponent(r.id)}">${esc(r.title)}</a></h3>${afterCue(r, opts.ranks)}${r.eligibility && r.eligibility.state === 'qualified' ? `<p class="qual-note">${esc(r.eligibility.text)}</p>` : ''}</div></div>${outcome(c, r)}</div>
       <div class="why${whyOpen ? ' open' : ''}"><button type="button" class="why-h" data-act="why" data-id="${esc(r.id)}" aria-expanded="${whyOpen}" aria-controls="${whyId}"><svg class="why-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5V9.5M5.5 13.5V7M8.5 13.5V10.5"/><circle cx="11" cy="5.25" r="2.75"/><path d="M13 7.25 14.75 9"/></svg><span class="why-t"><b>Analysis</b>${whyOpen ? '' : `<span class="why-pv">${esc(String(r.observe || '').split(/(?<=[.!?])\s/)[0])}</span>`}</span><svg class="why-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
         <div class="why-b" id="${whyId}"${whyOpen ? '' : ' hidden'}><p><b>What we see.</b> ${esc(r.observe)} ${r.labels.spend ? om(r.labels.spend) : ''} ${r.labels.conv ? om(r.labels.conv) : ''}</p><p><b>What it means.</b> ${esc(r.means)}</p>${r.hypothesis && r.hypothesis !== r.means && !r.observe.includes(r.hypothesis) ? `<p><b>Our hypothesis.</b> ${esc(r.hypothesis)}</p>` : ''}<p><b>What to expect.</b> ${esc(r.expect)}</p></div></div>
       <div class="todo"><svg class="todo-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8h5.25M8.25 5.75 10.5 8l-2.25 2.25"/></svg><span><span class="todo-k">${inv ? 'Next step' : 'Recommended action'}</span>${esc(r.action)}</span></div>
-      ${opts.detail && !st && !r.held ? `<div class="done-row">${doneBtn(c, r)}</div>` : ''}
+      ${opts.detail && !st && !r.held && !r.after ? `<div class="done-row">${doneBtn(c, r)}</div>` : ''}
       ${prereqBlock(r)}
       ${r.success ? `<div class="success">${I.target}<span><b>How we’ll know it worked.</b> ${esc(r.success)}</span></div>` : ''}
       ${r.ticket && c.status['note-' + r.id] && c.status['note-' + r.id].notes ? `<div class="notes"><b>Context</b>${c.status['note-' + r.id].notes.map(nt => `<p>${esc(nt.text)} <small>${new Date(nt.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></p>`).join('')}</div>` : ''}

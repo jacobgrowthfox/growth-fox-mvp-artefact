@@ -15,7 +15,7 @@
     // Words that describe the kind of help, not the service itself (dropped before matching negatives to services)
     generic: ['therapy', 'therapist', 'therapists', 'counseling', 'counselling', 'counselor', 'counsellor', 'treatment', 'and', '&', 'the', 'of', 'for'],
     // Priority: maturity stage → kind of action → score band (higher first). Prerequisites, not maturity, decide whether an action can proceed.
-    priority: { establish_baseline: { signal: 4.65e8, gap: 4.55e8, negatives: 4.45e8, brand: 4.35e8, share: 4.25e8, data: 2.6e8, held: 1e8 } },
+    priority: { establish_baseline: { signal: 4.65e8, gap: 4.55e8, negatives: 4.45e8, brand: 4.35e8, share: 4.25e8, data: 2.6e8, after: -1e9 } }, // after: an action whose prerequisites aren't met yet goes below every action that can be done now
     records: {
       verify: 'cand-verify-conversion-signal', diagnose: 'cand-diagnose-limited-delivery', negative: 'cand-correct-unintended-negative',
       waste: 'cand-tighten-wasteful-search-coverage', bid: 'cand-adjust-binding-bid-constraint', budget: 'cand-test-budget-increase', brand: 'cand-restore-brand-routing',
@@ -129,7 +129,8 @@
   }
 
   // The pilot actions for one account and window, as recommendations the existing cards render.
-  // Returns { recs, suppress } where suppress lists existing checks a held pilot action takes over (same decision).
+  // Returns { recs, suppress }. An action whose prerequisites aren't met carries `after` (the steps that come first, linked to their
+  // action where there is one) and ranks below every action that can be done now. suppress lists existing checks it takes over.
   function setupActions(cfg, fromT, toT, profile) {
     const O = setupObservations(cfg, fromT, toT, profile);
     if (!O || !O.main) return { recs: [], suppress: [], observations: O ? O.obs : [] };
@@ -150,8 +151,10 @@
     // Shared prerequisite: is the conversion signal verified? (satisfied only by recorded evidence in the account config)
     const sigSuspect = sig.days.length >= SETUP_PILOT.signal.minDays;
     const sigState = B.verifiedSignal ? pre('Conversion signal verified', 'satisfied', `Verified ${B.verifiedSignal.on || ''}${B.verifiedSignal.note ? `: ${B.verifiedSignal.note}` : ''}.`)
-      : pre('Conversion signal verified', sigSuspect ? 'unsatisfied' : 'unknown', sigSuspect ? `On ${sig.days.length} days in the period ${camp} recorded more ${N} than clicks.` : 'The conversion action behind the counts isn’t in our data.', 'Verify the campaign’s conversion signal');
-    const costState = B.acceptableCost ? pre('Acceptable cost per qualified enquiry', 'satisfied', `${kr(B.acceptableCost)}.`) : pre('Acceptable cost per qualified enquiry', 'unknown', `Not set${B.customerValue ? ` (a new customer is worth ${kr(B.customerValue)}, which isn’t the same as an acceptable cost per enquiry)` : ''}.`, 'Agree an acceptable cost per qualified enquiry with the business');
+      : Object.assign(pre('Conversion signal verified', sigSuspect ? 'unsatisfied' : 'unknown', sigSuspect ? `On ${sig.days.length} days in the period ${camp} recorded more ${N} than clicks.` : 'The conversion action behind the counts isn’t in our data.', 'Verify the campaign’s conversion signal'),
+        { step: { text: 'Verify the conversion signal', rec: `pilot-signal-${O.main.id}-${key}` } });
+    const costState = B.acceptableCost ? pre('Acceptable cost per qualified enquiry', 'satisfied', `${kr(B.acceptableCost)}.`) : Object.assign(pre('Acceptable cost per qualified enquiry', 'unknown', `Not set${B.customerValue ? ` (a new customer is worth ${kr(B.customerValue)}, which isn’t the same as an acceptable cost per enquiry)` : ''}.`, 'Agree an acceptable cost per qualified enquiry with the business'),
+      { step: { text: 'Agree an acceptable cost per qualified enquiry', who: 'answer from the business' } });
 
     // 1. Verify the conversion signal (cand-verify-conversion-signal)
     if (sigSuspect || (O.get('conversionActions').status === 'unknown' && share && share.value.budget >= SETUP_PILOT.budget.minLostShare)) {
@@ -243,7 +246,7 @@
     const br = O.get('brand').value;
     if (br && br.negatives.length && !br.destinations.length) {
       const policy = B.brandPolicy;
-      mk({ id: `pilot-brand-${key}`, record: SETUP_PILOT.records.brand, score: policy === 'no_paid_brand' ? P.held : P.brand, minutes: 15, asOf: snapTxt,
+      mk({ id: `pilot-brand-${key}`, record: SETUP_PILOT.records.brand, score: policy === 'no_paid_brand' ? P.after : P.brand, minutes: 15, asOf: snapTxt,
         title: `Searches for ${cfg.name} can’t show an ad: ${br.negatives.map(n => `“${n.text}”`).slice(0, 2).join(' and ')} ${br.negatives.length === 1 ? 'is' : 'are'} excluded and no other campaign is enabled`,
         observe: `${br.negatives.map(n => `“${n.text}” (${n.level.toLowerCase()} negative${n.match ? `, ${n.match.toLowerCase()}` : ', match type not in data'}) in ${n.campaignName}`).join('; ')}. ${br.enabled.length ? `${br.enabled.join(', ')} ${br.enabled.length === 1 ? 'is' : 'are'} the only enabled campaign${br.enabled.length === 1 ? '' : 's'}` : 'No campaign is enabled'}${br.others.length ? `; ${br.others.join(', ')}` : ''}. These are the latest settings; brand routing during ${per} isn’t recorded.`,
         means: 'Nobody searching for the business by name can see a paid ad. That can be a deliberate choice (organic results may already capture those searches), or a gap if competitors bid on the name.',
@@ -261,37 +264,38 @@
 
     // 5. Budget increase (cand-test-budget-increase): considered only with material budget loss, held by its prerequisites
     if (sh && sh.budget >= SETUP_PILOT.budget.minLostShare) {
-      const waste = B.wasteChecked ? pre('Material query waste ruled out', 'satisfied', B.wasteChecked) : pre('Material query waste ruled out', 'unknown', 'Search terms for this period aren’t in our data.', 'Review search terms for the period');
-      const cap = B.budgetCap ? pre('Approved budget headroom', 'satisfied', `${kr(B.budgetCap)} a month.`) : pre('Approved budget headroom', 'unknown', 'No approved budget cap is recorded.', 'Agree an approved budget cap with the business');
+      const waste = B.wasteChecked ? pre('Material query waste ruled out', 'satisfied', B.wasteChecked) : Object.assign(pre('Material query waste ruled out', 'unknown', 'Search terms for this period aren’t in our data.', 'Review search terms for the period'), { step: { text: 'Add and review the period’s search terms', rec: `pilot-terms-${key}` } });
+      const cap = B.budgetCap ? pre('Approved budget headroom', 'satisfied', `${kr(B.budgetCap)} a month.`) : Object.assign(pre('Approved budget headroom', 'unknown', 'No approved budget cap is recorded.', 'Agree an approved budget cap with the business'), { step: { text: 'Agree a monthly budget cap', who: 'answer from the business' } });
       const ps = [sigState, costState, cap, waste], blocking = ps.filter(p => p.state !== 'satisfied');
-      mk({ id: `pilot-budget-${O.main.id}-${key}`, record: SETUP_PILOT.records.budget, score: blocking.length ? P.held : P.share, minutes: 5, asOf: per, intent: 'growth', confidence: blocking.length ? 'investigate' : 'moderate',
+      mk({ id: `pilot-budget-${O.main.id}-${key}`, record: SETUP_PILOT.records.budget, score: blocking.length ? P.after + 2 : P.share, minutes: 5, asOf: per, intent: 'growth', confidence: blocking.length ? 'investigate' : 'moderate',
         title: `Test more budget for ${camp}`,
         observe: `${camp} lost ${pc(sh.budget)} of eligible search impressions to budget over ${per}, and about ${pc(sh.rank)} to ad rank.`,
         means: 'More budget only helps if the extra enquiries are worth what they cost, and if rank loss or wasted queries aren’t the bigger limit.',
-        action: blocking.length ? `Hold the budget. Resolve first: ${blocking.map(p => (p.check || p.label).replace(/^./, ch => ch.toLowerCase())).join('; ')}.` : 'Test one budget increase within the approved cap, and compare marginal cost per qualified enquiry with the agreed ceiling after the conversion lag.',
+        action: `${blocking.length ? 'Once the steps above are done, test' : 'Test'} one budget increase within the approved cap, and compare marginal cost per qualified enquiry with the agreed ceiling after the conversion lag. Keep the budget as it is until then.`,
         expect: 'A budget decision based on verified economics.', success: 'Marginal cost per qualified enquiry stays under the agreed ceiling.',
         rule: `Pilot record ${SETUP_PILOT.records.budget}. Considered when ${pc(SETUP_PILOT.budget.minLostShare)}+ of eligible impressions are lost to budget. Required first: a verified conversion signal, an acceptable cost and an approved cap; confirmed waste is addressed before an increase.`,
-        impactTxt: { k: 'Impact', imp: blocking.length ? 'To look into' : 'Room to grow', sub: blocking.length ? 'held until verified' : 'test within the cap' },
+        impactTxt: { k: 'Impact', imp: blocking.length ? 'To look into' : 'Room to grow', sub: blocking.length ? `after ${blocking.length} step${blocking.length === 1 ? '' : 's'}` : 'test within the cap' },
         observations: [ev(share, `Lost to budget ${pc(sh.budget)}; lost to rank ≈${pc(sh.rank)}`), ev(O.get('windowSettings'), 'Daily budget during the period: unknown (inferred only)')], prereqs: ps,
-        held: blocking.length ? { reason: 'prerequisite', text: `Held until: ${blocking.map(p => p.label.toLowerCase()).join(', ')}. ${blocking[0].why}`, missing: blocking.map(p => p.label) } : null,
+        after: blocking.length ? blocking.map(p => p.step || { text: p.check || p.label }) : null,
         evidence: { cols: [], rows: [], money: [], rules: [], verdict: `${camp}, ${per}.` } });
-      if (blocking.length) suppress.push('pm.1.setup.search_budget_limited'); // the period finding says “room to grow”; this held action takes over that decision
+      if (blocking.length) suppress.push('pm.1.setup.search_budget_limited'); // the period finding says “room to grow”; this action, placed after its steps, takes over that decision
     }
 
     // 6. Bid constraint (cand-adjust-binding-bid-constraint): considered with heavy rank loss, deferred without a confirmed binding setting
     if (sh && sh.rank >= SETUP_PILOT.rank.minLostShare) {
       const S = REAL[cfg.id].settings, c = S ? S.campaigns.find(x => x.id === O.main.id) : null, known = !!(S && S.has && S.has.bidCaps);
       const bind = pre('A binding target or cap is confirmed', 'unknown', known ? 'No cap or floor in the latest settings; the target in effect during the period isn’t recorded.' : 'Campaign-level target CPA and bid caps aren’t in the export, and the setting in effect during the period isn’t recorded.', 'Check the strategy, target and caps in Google Ads');
+      bind.step = { text: 'Confirm the bid strategy, target and caps', rec: `pilot-share-${O.main.id}-${key}` };
       const ps = [bind, sigState, costState], blocking = ps.filter(p => p.state !== 'satisfied');
-      mk({ id: `pilot-bid-${O.main.id}-${key}`, record: SETUP_PILOT.records.bid, score: P.held, minutes: 10, asOf: per, intent: 'growth',
+      mk({ id: `pilot-bid-${O.main.id}-${key}`, record: SETUP_PILOT.records.bid, score: blocking.length ? P.after + 1 : P.share, minutes: 10, asOf: per, intent: 'growth',
         title: `Adjust a bid target or cap on ${camp}`,
         observe: `About ${pc(sh.rank)} of eligible search impressions were lost to ad rank over ${per}. ${c ? `Latest settings: ${String(c.bidding).toLowerCase().replace(/_/g, ' ')}.` : ''}`,
         means: 'Rank loss alone doesn’t establish a binding bid setting; relevance, landing page and competition also set rank.',
-        action: blocking.length ? `Defer. Resolve first: ${blocking.map(p => (p.check || p.label).replace(/^./, ch => ch.toLowerCase())).join('; ')}.` : 'Test one adjustment to the binding target, against recent verified results and the business’s limits.',
+        action: `${blocking.length ? 'Once the steps above confirm a binding target or cap, test' : 'Test'} one adjustment to it, against recent verified results and the business’s limits. If none is confirmed, leave bidding as it is.`,
         expect: 'A bid change only where a binding setting is confirmed.', success: 'Delivery improves without breaching the agreed cost ceiling.',
         rule: `Pilot record ${SETUP_PILOT.records.bid}. Considered when ${pc(SETUP_PILOT.rank.minLostShare)}+ of eligible impressions are lost to rank (derived). Required first: a confirmed binding setting and a verified conversion signal.`,
-        impactTxt: { k: 'Impact', imp: 'To look into', sub: 'deferred' }, observations: [ev(share, `Lost to rank ≈${pc(sh.rank)}`), ev(O.get('windowSettings'), 'Bid strategy and target during the period: unknown')], prereqs: ps,
-        held: blocking.length ? { reason: 'prerequisite', text: `Deferred until: ${blocking.map(p => p.label.toLowerCase()).join(', ')}. Rank loss alone doesn’t show a bid setting is to blame.`, missing: blocking.map(p => p.label) } : null,
+        impactTxt: { k: 'Impact', imp: 'To look into', sub: blocking.length ? `after ${blocking.length} step${blocking.length === 1 ? '' : 's'}` : 'test one change' }, observations: [ev(share, `Lost to rank ≈${pc(sh.rank)}`), ev(O.get('windowSettings'), 'Bid strategy and target during the period: unknown')], prereqs: ps,
+        after: blocking.length ? blocking.map(p => p.step || { text: p.check || p.label }) : null,
         evidence: { cols: [], rows: [], money: [], rules: [], verdict: `${camp}, ${per}.` } });
     }
 
@@ -308,5 +312,7 @@
       observations: [ev(O.get('terms'), `Export window: last 28 days to ${cfg.dataThrough || '—'}; doesn’t overlap the period`)], prereqs: [],
       evidence: { cols: [], rows: [], money: [], rules: [], verdict: 'Google Ads export (BigQuery), terms.' } });
 
+    const ids = new Set(recs.map(r => r.id));
+    for (const r of recs) for (const p of (r.after || []).concat(r.prereqs || [])) { const st = p.step || p; if (st.rec && !ids.has(st.rec)) delete st.rec; }
     return { recs, suppress, observations: O.obs };
   }

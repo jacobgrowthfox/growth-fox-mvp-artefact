@@ -15,6 +15,6 @@
         <a class="btn" href="#ledger">${I.history}Recommendation ledger (${ledgerRows(c).length})</a></div>
       ${held ? `<div style="display:grid;gap:10px">${held}</div>` : ''}
       <div class="filters" role="group" aria-label="Filter by fox">${filters}<span style="flex:1"></span><label for="sort" style="color:var(--muted);font-size:14px">Sort</label><select id="sort" class="select"><option value="value" ${state.recSort === 'value' ? 'selected' : ''}>Ranked (data fixes first)</option><option value="effort" ${state.recSort === 'effort' ? 'selected' : ''}>Quickest first</option></select></div>
-      <div class="recs">${list.map((r, i) => recCard(c, r, i === 0 && state.recFilter === 'all')).join('') || `<div class="empty">No open actions from this fox.</div>`}</div>
+      <div class="recs">${list.map((r, i) => (state.recSort !== 'effort' && r.after && !(list[i - 1] || {}).after ? afterDivider('div') : '') + recCard(c, r, i === 0 && state.recFilter === 'all', { ranks: Object.fromEntries(list.map((x, k) => [x.id, k + 1])) })).join('') || `<div class="empty">No open actions from this fox.</div>`}</div>
       ${footnote()}</div>`;
   }
