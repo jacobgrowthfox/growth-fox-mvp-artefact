@@ -45,7 +45,8 @@
     const act = String(r.action || '').split(/(?<=[.!?])\s/)[0].split(', then ')[0].replace(/\.$/, '');
     const insIco = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5V9.5M5.5 13.5V7M8.5 13.5V10.5"/><circle cx="11" cy="5.25" r="2.75"/><path d="M13 7.25 14.75 9"/></svg>';
     const actIco = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8h5.25M8.25 5.75 10.5 8l-2.25 2.25"/></svg>';
-    return `<div class="opp-ln"><span class="opp-k ins">${insIco}Insight</span><a class="t" href="#action/${encodeURIComponent(r.id)}">${esc(title)}</a></div>${act ? `<div class="opp-ln"><span class="opp-k act">${actIco}${r.confidence === 'investigate' ? 'Next step' : 'Action'}</span><span class="opp-a">${esc(act)}</span></div>` : ''}${afterCue(r, ranks)}`;
+    const h = headOf(r);
+    return `<a class="t opp-hd" href="#action/${encodeURIComponent(r.id)}">${esc(h.text)}</a>${h.isTitle ? '' : `<div class="opp-sub"><span class="opp-k2">${insIco}Insight</span><span>${esc(title)}</span></div>`}${act && !h.fromAction ? `<div class="opp-sub"><span class="opp-k2">${actIco}${r.headline ? 'How' : r.confidence === 'investigate' ? 'Next step' : 'Action'}</span><span>${esc(act)}</span></div>` : ''}${afterCue(r, ranks)}`;
   }
   function oppRow(c, r) {
     const imp = r.impactTxt ? r.impactTxt.imp : r.confidence === 'investigate' ? (r.finding ? 'To look into' : 'To investigate') : r.bet ? `${betRange(c, r)}/day` : r.unit === 'cov' ? `+${r.cov} pts coverage` : r.unit === 'dq' ? `+${r.dq} data quality` : `${r.estimate ? '≈ ' : ''}+${m(r.valuePerDay, c)}/day`;

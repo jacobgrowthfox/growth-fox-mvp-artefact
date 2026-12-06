@@ -48,6 +48,13 @@
       return `<li><span class="chip ${cls}">${lbl}</span><span><b>${esc(p.label)}.</b> ${esc(p.why)}${p.check && p.state !== 'satisfied' && p.state !== 'independent' ? ` <span class="pre-check">${p.step && p.step.rec ? `<a href="#action/${encodeURIComponent(p.step.rec)}">${esc(p.step.text)}</a>` : `Check: ${esc(p.check)}`}.</span>` : ''}</span></li>`; }).join('');
     return `<div class="prereqs"><div class="eyebrow">${rows ? 'Before this can go ahead' : 'What waits on this'}</div>${rows ? `<ul>${rows}</ul>` : ''}${(r.unlocks || []).length ? `<p class="pre-unlocks">${esc(r.unlocks.join(', '))}.</p>` : ''}</div>`;
   }
+  // The headline people read first: what to do, in plain words. Hand-written where a rule has one (r.headline);
+  // otherwise the first step of the action, cut before any detail. headIsAction = the fallback was used (don't repeat the action).
+  function headOf(r) {
+    if (r.headline) return { text: r.headline, fromAction: false };
+    const a = String(r.action || '').split(/(?<=[.!?])\s/)[0].split(/, then |: | \(|; |, and /)[0].replace(/\.$/, '').trim();
+    return a.length >= 12 ? { text: a, fromAction: true } : { text: r.title, fromAction: false, isTitle: true };
+  }
   // An action that comes after others: the steps first, linked to their action where there is one (ranks: id → number in this list)
   function afterCue(r, ranks) {
     if (!(r.after || []).length) return '';
@@ -282,10 +289,10 @@
         </div></div>`;
     }
     return `<article class="rec ${top && !st ? 'top' : ''} ${inv ? 'inv' : ''} ${st ? 'done' : ''} ${r.after ? 'after' : ''}" id="rec-${r.id}" style="${foxVars(r.fox)}">
-      <div class="rec-head"><div>${foxSvg(r.fox)}<div style="min-width:0"><div class="tags"><span class="foxchip">${FOX[r.fox].name}</span>${confBadge(r)}${checkChip(r)}${r.asOf ? `<span class="asof">${esc(r.asOf)}</span>` : ''}</div><h3><a class="rec-t" href="#action/${encodeURIComponent(r.id)}">${esc(r.title)}</a></h3>${afterCue(r, opts.ranks)}${r.eligibility && r.eligibility.state === 'qualified' ? `<p class="qual-note">${esc(r.eligibility.text)}</p>` : ''}</div></div>${outcome(c, r)}</div>
+      <div class="rec-head"><div>${foxSvg(r.fox)}<div style="min-width:0"><div class="tags"><span class="foxchip">${FOX[r.fox].name}</span>${confBadge(r)}${checkChip(r)}${r.asOf ? `<span class="asof">${esc(r.asOf)}</span>` : ''}</div>${(() => { const h = headOf(r); return `<h3><a class="rec-t" href="#action/${encodeURIComponent(r.id)}">${esc(h.text)}</a></h3>${h.isTitle ? '' : `<p class="rec-ins"><span class="k">Insight</span>${esc(r.title)}</p>`}`; })()}${afterCue(r, opts.ranks)}${r.eligibility && r.eligibility.state === 'qualified' ? `<p class="qual-note">${esc(r.eligibility.text)}</p>` : ''}</div></div>${outcome(c, r)}</div>
       <div class="why${whyOpen ? ' open' : ''}"><button type="button" class="why-h" data-act="why" data-id="${esc(r.id)}" aria-expanded="${whyOpen}" aria-controls="${whyId}"><svg class="why-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5V9.5M5.5 13.5V7M8.5 13.5V10.5"/><circle cx="11" cy="5.25" r="2.75"/><path d="M13 7.25 14.75 9"/></svg><span class="why-t"><b>Analysis</b>${whyOpen ? '' : `<span class="why-pv">${esc(String(r.observe || '').split(/(?<=[.!?])\s/)[0])}</span>`}</span><svg class="why-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
         <div class="why-b" id="${whyId}"${whyOpen ? '' : ' hidden'}><p><b>What we see.</b> ${esc(r.observe)} ${r.labels.spend ? om(r.labels.spend) : ''} ${r.labels.conv ? om(r.labels.conv) : ''}</p><p><b>What it means.</b> ${esc(r.means)}</p>${r.hypothesis && r.hypothesis !== r.means && !r.observe.includes(r.hypothesis) ? `<p><b>Our hypothesis.</b> ${esc(r.hypothesis)}</p>` : ''}<p><b>What to expect.</b> ${esc(r.expect)}</p></div></div>
-      <div class="todo"><svg class="todo-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8h5.25M8.25 5.75 10.5 8l-2.25 2.25"/></svg><span><span class="todo-k">${inv ? 'Next step' : 'Recommended action'}</span>${esc(r.action)}</span></div>
+      <div class="todo${r.headline ? ' soft' : ''}"><svg class="todo-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8h5.25M8.25 5.75 10.5 8l-2.25 2.25"/></svg><span><span class="todo-k">${r.headline ? 'How' : inv ? 'Next step' : 'Recommended action'}</span>${esc(r.action)}</span></div>
       ${opts.detail && !st && !r.held && !r.after ? `<div class="done-row">${doneBtn(c, r)}</div>` : ''}
       ${prereqBlock(r)}
       ${r.success ? `<div class="success">${I.target}<span><b>How we’ll know it worked.</b> ${esc(r.success)}</span></div>` : ''}

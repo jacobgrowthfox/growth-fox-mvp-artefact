@@ -160,7 +160,7 @@
     if (sigSuspect || (O.get('conversionActions').status === 'unknown' && share && share.value.budget >= SETUP_PILOT.budget.minLostShare)) {
       const s = sig.span, cpaAll = sig.total.conv ? sig.total.cost / sig.total.conv : null, cpaOut = s && s.outConv ? s.outCost / s.outConv : null;
       const top = sig.days.slice().sort((a, b) => b.conv / Math.max(1, b.clicks) - a.conv / Math.max(1, a.clicks)).slice(0, 2);
-      mk({ id: `pilot-signal-${O.main.id}-${key}`, record: SETUP_PILOT.records.verify, score: P.signal, minutes: 30, asOf: per,
+      mk({ id: `pilot-signal-${O.main.id}-${key}`, record: SETUP_PILOT.records.verify, headline: 'Check that Google Ads counts real enquiries before trusting the results', score: P.signal, minutes: 30, asOf: per,
         title: sigSuspect ? `${camp} recorded more ${N} than clicks on ${sig.days.length} days: verify the conversion signal before trusting cost per ${cfg.convNounOne || 'conversion'}` : `Verify which conversion ${camp} counts before judging its cost per ${cfg.convNounOne || 'conversion'}`,
         observe: sigSuspect && s ? `Over ${spanTxt(s.a.t, s.b.t)}, ${camp} recorded ${Math.round(s.conv)} ${N} from ${Math.round(s.clicks)} clicks. In the whole period ${N} exceeded clicks on ${sig.days.length} days (e.g. ${top.map(d => `${d1(d)}: ${Math.round(d.clicks)} clicks, ${Math.round(d.conv)} ${N}`).join('; ')}). That span holds ${pc(s.conv / Math.max(1, sig.total.conv))} of the period’s ${Math.round(sig.total.conv)} ${N}, so the period’s cost per ${cfg.convNounOne} of ${kr(cpaAll)} compares with ${cpaOut ? kr(cpaOut) : '—'} for the rest of the period. Which conversion action produced these counts isn’t in our data.`
           : `The conversion actions this campaign counts aren’t in our data, and a budget or bid decision would rely on its cost per ${cfg.convNounOne}.`,
@@ -186,7 +186,7 @@
       const neigh = g ? g.days.flatMap(d => { const i = O.days.findIndex(x => x.key === d.key); return [O.days[i - 1], O.days[i + 1]]; }) : [];
       const lo = neigh.length ? Math.min(...neigh.map(d => d.cost)) : 0, hi = neigh.length ? Math.max(...neigh.map(d => d.cost)) : 0, avg = same.length ? same.reduce((s, d) => s + d.cost, 0) / same.length : 0;
       const runTxt = cov.runs.filter(r => !(g && r.n === 1 && g.days.some(d => d.key === r.a.key))).map(r => r.n === 1 ? dY(r.a) : `${d1(r.a)} – ${dY(r.b)} (${r.n} days)`).join('; ');
-      mk({ id: `pilot-gap-${O.main.id}-${key}`, record: SETUP_PILOT.records.diagnose, score: P.gap, minutes: 20, asOf: per,
+      mk({ id: `pilot-gap-${O.main.id}-${key}`, record: SETUP_PILOT.records.diagnose, headline: g ? `Find out why ads stopped showing on ${wd}s` : 'Find out why ads stopped showing for weeks at a time', score: P.gap, minutes: 20, asOf: per,
         title: g ? `${camp} has no recorded delivery on ${g.days.length} ${wd}s, while the days around them spent normally` : `${camp} has ${longRuns.length} stretch${longRuns.length === 1 ? '' : 'es'} of a week or more without recorded delivery`,
         observe: (g ? `No delivery is recorded on ${g.days.map(wkd).join(' and ')}, while the ${wd === 'Saturday' ? 'Fridays and Sundays' : 'days'} around them spent ${kr(lo)}–${kr(hi)}. ${wd}s with delivery in the period averaged ${kr(avg)}. ` : '')
           + `${O.days.length - cov.withRow} of ${O.days.length} days in the period have no data${runTxt ? ` (${runTxt})` : ''}. Our data can’t tell “no delivery” from a day the export missed, and the ad schedule and status in effect then aren’t recorded.`,
@@ -208,7 +208,7 @@
     const sh = share ? share.value : null;
     if (sh && sh.is < SETUP_PILOT.delivery.maxIs) {
       const stepTxt = ceil.steps.length ? ceil.steps.map(s => `about ${kr(Math.round(s.from.max / 2 / 10) * 10)} to about ${kr(Math.round(s.to.max / 2 / 10) * 10)} a day in ${new Date(s.to.key + '-15T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`).join(', ') : null;
-      mk({ id: `pilot-share-${O.main.id}-${key}`, record: SETUP_PILOT.records.diagnose, score: P.share, minutes: 20, asOf: per,
+      mk({ id: `pilot-share-${O.main.id}-${key}`, record: SETUP_PILOT.records.diagnose, headline: `Find out why ads showed for only ${sh.is > 0 && sh.is < 0.5 ? `1 in ${Math.round(1 / sh.is)}` : pc(sh.is) + ' of'} searches they could have appeared in`, score: P.share, minutes: 20, asOf: per,
         title: `${camp} showed for ${pc(sh.is)} of eligible searches: it lost about ${pc(sh.rank)} to ad rank and ${pc(sh.budget)} to budget`,
         observe: `Over ${per} the campaign was eligible for ${Math.round(sh.elig).toLocaleString('en')} search impressions and got ${Math.round(sh.imp).toLocaleString('en')}. It lost ${pc(sh.budget)} to budget and about ${pc(sh.rank)} to ad rank (derived).${stepTxt ? ` Highest daily spend per month suggests the daily budget went from ${stepTxt} (inferred: the dated budget isn’t recorded).` : ''} The bid strategy and any target in effect during the period aren’t recorded.`,
         means: `Most of the missed searches went to ad rank, not budget. Rank loss alone doesn’t show a bid setting is to blame: ad relevance, landing page and competition also set rank. Budget loss matters only once cost per ${cfg.convNounOne} is trusted.`,
@@ -227,7 +227,7 @@
     const neg = O.get('negatives').value;
     if (neg && neg.length) {
       const pri = neg.filter(b => b.priority), all = neg.flatMap(b => b.hits);
-      mk({ id: `pilot-negatives-${key}`, record: SETUP_PILOT.records.negative, score: P.negatives, minutes: 15, asOf: snapTxt, needs: ['services'],
+      mk({ id: `pilot-negatives-${key}`, record: SETUP_PILOT.records.negative, headline: `Decide whether to advertise ${(l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0])(neg.map(b => b.service.replace(/ therapy$/i, '').replace(/^[A-Z](?=[a-z])/, ch => ch.toLowerCase())))}${neg.every(b => / therapy$/i.test(b.service) || /^emdr$/i.test(b.service)) ? ' therapy' : ''}`, score: P.negatives, minutes: 15, asOf: snapTxt, needs: ['services'],
         title: `Negative keywords block searches for ${neg.length} service${neg.length === 1 ? '' : 's'} you offer${pri.length ? `, including ${pri.length} priority service${pri.length === 1 ? '' : 's'}` : ''}`,
         observe: `${neg.map(b => `${b.service}${b.priority ? ' (priority)' : ''}: ${b.hits.slice(0, 3).map(h => `“${h.text}”`).join(', ')}${b.hits.length > 3 ? ` and ${b.hits.length - 3} more` : ''}${b.paused.length ? `; ${b.paused.length} matching keyword${b.paused.length === 1 ? ' is' : 's are'} paused` : ''}`).join('. ')}. These are the settings as of the latest snapshot; whether they were in place during ${per} isn’t recorded. The match type of campaign negatives isn’t in our data.`,
         means: 'A negative stops the campaign showing for searches that contain it. If the business wants these services found, the negatives are blocking demand it can serve. They may also be deliberate, for example if that work goes elsewhere or there’s no capacity.',
@@ -246,7 +246,7 @@
     const br = O.get('brand').value;
     if (br && br.negatives.length && !br.destinations.length) {
       const policy = B.brandPolicy;
-      mk({ id: `pilot-brand-${key}`, record: SETUP_PILOT.records.brand, score: policy === 'no_paid_brand' ? P.after : P.brand, minutes: 15, asOf: snapTxt,
+      mk({ id: `pilot-brand-${key}`, record: SETUP_PILOT.records.brand, headline: `Decide whether to show ads when people search for ${cfg.name}`, score: policy === 'no_paid_brand' ? P.after : P.brand, minutes: 15, asOf: snapTxt,
         title: `Searches for ${cfg.name} can’t show an ad: ${br.negatives.map(n => `“${n.text}”`).slice(0, 2).join(' and ')} ${br.negatives.length === 1 ? 'is' : 'are'} excluded and no other campaign is enabled`,
         observe: `${br.negatives.map(n => `“${n.text}” (${n.level.toLowerCase()} negative${n.match ? `, ${n.match.toLowerCase()}` : ', match type not in data'}) in ${n.campaignName}`).join('; ')}. ${br.enabled.length ? `${br.enabled.join(', ')} ${br.enabled.length === 1 ? 'is' : 'are'} the only enabled campaign${br.enabled.length === 1 ? '' : 's'}` : 'No campaign is enabled'}${br.others.length ? `; ${br.others.join(', ')}` : ''}. These are the latest settings; brand routing during ${per} isn’t recorded.`,
         means: 'Nobody searching for the business by name can see a paid ad. That can be a deliberate choice (organic results may already capture those searches), or a gap if competitors bid on the name.',
@@ -267,7 +267,7 @@
       const waste = B.wasteChecked ? pre('Material query waste ruled out', 'satisfied', B.wasteChecked) : Object.assign(pre('Material query waste ruled out', 'unknown', 'Search terms for this period aren’t in our data.', 'Review search terms for the period'), { step: { text: 'Add and review the period’s search terms', rec: `pilot-terms-${key}` } });
       const cap = B.budgetCap ? pre('Approved budget headroom', 'satisfied', `${kr(B.budgetCap)} a month.`) : Object.assign(pre('Approved budget headroom', 'unknown', 'No approved budget cap is recorded.', 'Agree an approved budget cap with the business'), { step: { text: 'Agree a monthly budget cap', who: 'answer from the business' } });
       const ps = [sigState, costState, cap, waste], blocking = ps.filter(p => p.state !== 'satisfied');
-      mk({ id: `pilot-budget-${O.main.id}-${key}`, record: SETUP_PILOT.records.budget, score: blocking.length ? P.after + 2 : P.share, minutes: 5, asOf: per, intent: 'growth', confidence: blocking.length ? 'investigate' : 'moderate',
+      mk({ id: `pilot-budget-${O.main.id}-${key}`, record: SETUP_PILOT.records.budget, headline: blocking.length ? 'Test a bigger budget, once the results can be trusted' : 'Test a bigger budget', score: blocking.length ? P.after + 2 : P.share, minutes: 5, asOf: per, intent: 'growth', confidence: blocking.length ? 'investigate' : 'moderate',
         title: `Test more budget for ${camp}`,
         observe: `${camp} lost ${pc(sh.budget)} of eligible search impressions to budget over ${per}, and about ${pc(sh.rank)} to ad rank.`,
         means: 'More budget only helps if the extra enquiries are worth what they cost, and if rank loss or wasted queries aren’t the bigger limit.',
@@ -287,7 +287,7 @@
       const bind = pre('A binding target or cap is confirmed', 'unknown', known ? 'No cap or floor in the latest settings; the target in effect during the period isn’t recorded.' : 'Campaign-level target CPA and bid caps aren’t in the export, and the setting in effect during the period isn’t recorded.', 'Check the strategy, target and caps in Google Ads');
       bind.step = { text: 'Confirm the bid strategy, target and caps', rec: `pilot-share-${O.main.id}-${key}` };
       const ps = [bind, sigState, costState], blocking = ps.filter(p => p.state !== 'satisfied');
-      mk({ id: `pilot-bid-${O.main.id}-${key}`, record: SETUP_PILOT.records.bid, score: blocking.length ? P.after + 1 : P.share, minutes: 10, asOf: per, intent: 'growth',
+      mk({ id: `pilot-bid-${O.main.id}-${key}`, record: SETUP_PILOT.records.bid, headline: 'Change bidding only if a setting is holding ads back', score: blocking.length ? P.after + 1 : P.share, minutes: 10, asOf: per, intent: 'growth',
         title: `Adjust a bid target or cap on ${camp}`,
         observe: `About ${pc(sh.rank)} of eligible search impressions were lost to ad rank over ${per}. ${c ? `Latest settings: ${String(c.bidding).toLowerCase().replace(/_/g, ' ')}.` : ''}`,
         means: 'Rank loss alone doesn’t establish a binding bid setting; relevance, landing page and competition also set rank.',
@@ -301,7 +301,7 @@
 
     // 7. Search terms for the period (cand-tighten-wasteful-search-coverage needs them): a data step while they're missing
     const tm = O.get('terms').value;
-    if (!tm.overlaps) mk({ id: `pilot-terms-${key}`, record: SETUP_PILOT.records.waste, score: P.data, minutes: 0, asOf: per, owner: 'GrowthFox team', confidence: 'certain', agent: 'baseline',
+    if (!tm.overlaps) mk({ id: `pilot-terms-${key}`, record: SETUP_PILOT.records.waste, headline: 'We’ll add the searches people used in this period (nothing for you to do)', score: P.data, minutes: 0, asOf: per, owner: 'GrowthFox team', confidence: 'certain', agent: 'baseline',
       title: `Add search terms for ${per} to the Google Ads export`,
       observe: `The export only carries search terms for the last 28 days (to ${cfg.dataThrough ? dFmt(new Date(cfg.dataThrough + 'T12:00:00').getTime(), true) : 'the latest day'}), so wasted queries in ${per} can’t be checked. ${cfg.searchTerms.length ? `The latest 28 days include ${cfg.searchTerms.slice(0, 3).map(t => `“${t.term}”`).join(', ')}; names of people or places may be your own team or practice, so they need confirming before any exclusion.` : ''}`,
       means: 'Without the period’s search terms, irrelevant spend can’t be confirmed or ruled out, and the budget decision waits on it.',

@@ -368,7 +368,7 @@
     const partsNA = rd.gates.filter(g => !g.missing.profile.length && g.missing.data.length);
     if (partsNA.length) mk(partsNA[0], 'export', { id: 'gate-ask-export', gate: partsNA.map(g => g.id).join(','), check: null, checkNote: 'Google Ads export', agent: 'baseline', asOf: null, owner: 'GrowthFox team', minutes: 0, confidence: 'certain', status: 'not_assessed',
       rule: 'Stage 1 baseline: parts of these checks need settings the Google Ads export doesn’t send yet.', success: 'The missing parts of the checks run after the next export.', expect: 'Every part of the baseline checks can run.',
-      title: `Add ${partsNA.reduce((a, g) => a + g.missing.data.length, 0)} missing settings to the Google Ads export`,
+      title: `Add ${partsNA.reduce((a, g) => a + g.missing.data.length, 0)} missing settings to the Google Ads export`, headline: `We’ll add ${partsNA.reduce((a, g) => a + g.missing.data.length, 0)} missing account settings to the data (nothing for you to do)`,
       observe: `Parts of ${partsNA.length} baseline check${partsNA.length === 1 ? '' : 's'} can’t run because the export doesn’t include: ${[...new Set(partsNA.flatMap(g => g.missing.data))].join('; ')}.`,
       means: 'Those parts of the baseline stay unassessed until the data arrives, so the stage stays provisional.',
       action: 'Our team adds these fields to the daily BigQuery export. Nothing to change in Google Ads.',

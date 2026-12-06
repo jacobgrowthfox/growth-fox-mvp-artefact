@@ -100,3 +100,10 @@ li.after .t, li.after .opp-a { color: var(--ink-2); }
 li.after .imp { opacity: .75; }
 .rec.after { background: var(--surface-2); border-style: dashed; }
 .rec.after h3 a { color: var(--ink-2); }
+
+/* Cards: the plain-language headline leads; the insight and the "how" are quieter */
+.rec-ins { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.rec-ins .k { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); margin-right: 8px; }
+.todo.soft { background: transparent; border: 1px solid var(--divider); font-weight: 400; color: var(--ink-2); font-size: 14px; padding: 10px 14px; }
+.todo.soft .todo-k { color: var(--faint); font-size: 11px; }
+.todo.soft svg { color: var(--faint); }

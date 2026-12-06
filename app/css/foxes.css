@@ -140,9 +140,15 @@ details.wk summary { cursor: pointer; font-size: 14px; font-weight: 500; color: 
 .opp-k.ins { background: var(--seg); color: var(--ink-2); }
 .opp-k.act { background: var(--t); color: var(--c); }
 .opp-a { font-size: 15px; color: var(--fg); line-height: 1.45; }
-.opp .s { margin: 2px 0 0 108px; }
+.opp .s { margin: 2px 0 0 0; }
+/* Headline first (what to do, in plain words), then quieter Insight and How lines */
+.opp-hd { font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--fg); text-decoration: none; }
+.opp-hd:hover { text-decoration: underline; text-underline-offset: 3px; }
+.opp-sub { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 8px; align-items: baseline; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.opp-k2 { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.opp-k2 svg { width: 12px; height: 12px; flex: none; }
 @media (max-width: 560px) { .area-empty, .area-link, .actlist.oppl { padding-left: 0; } .actlist.oppl li { grid-template-columns: 1fr; } .actlist.oppl .imp { text-align: left; grid-column: 1; }
-  .opp-ln { grid-template-columns: 1fr; row-gap: 4px; } .opp .s { margin-left: 0; } }
+  .opp-ln, .opp-sub { grid-template-columns: 1fr; row-gap: 2px; } .opp .s { margin-left: 0; } }
 /* Engineer Fox */
 .links { display: grid; gap: 8px; }
 .lk { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 14px; }

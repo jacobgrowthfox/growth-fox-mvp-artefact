@@ -16,7 +16,7 @@
     ] : [];
     return `<div class="page" style="${foxVars(row.fox in FOX ? row.fox : 'paid')}">
       ${back}
-      <div class="ph"><div class="ph-fox">${foxSvg(row.fox in FOX ? row.fox : 'paid', true)}<div><span class="foxchip">${esc(f.name)}</span><h1 style="font-size:30px;margin-top:8px">${esc(row.title)}</h1></div></div></div>
+      <div class="ph"><div class="ph-fox">${foxSvg(row.fox in FOX ? row.fox : 'paid', true)}<div><span class="foxchip">${esc(f.name)}</span><h1 style="font-size:30px;margin-top:8px">${esc(rec ? headOf(rec).text : row.title)}</h1></div></div></div>
       ${r ? `<section class="sec"><div class="sec-head"><div class="lead"><span class="eyebrow">Result</span></div><span class="chip ${v.cls}">${esc(v.text)}</span></div>
         ${r.done ? doneState(c, r, r.id) : ''}
         <div class="act-facts">${facts.map(([k, val]) => `<div><span>${k}</span><b>${esc(val)}</b></div>`).join('')}</div>
