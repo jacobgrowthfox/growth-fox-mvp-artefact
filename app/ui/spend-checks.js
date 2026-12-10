@@ -66,3 +66,30 @@
     const table = rows ? `<div class="tablewrap"><table><thead><tr><th>Segment vs rest of campaign</th><th class="r">Clicks</th><th class="r">Observed</th><th class="r">Expected</th><th class="r">p alone</th><th class="r">p adjusted</th><th>Label (adjusted)</th><th class="r">Share of spend</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">Not enough segment data (15+ clicks) to compare.</div>';
     return `<section class="sec" aria-label="Spend checks"><div class="sec-head"><div class="lead"><span class="eyebrow">Spend &amp; optimization checks · policy 0.2</span><span>Computed in code, not by AI. Each segment is compared with the rest of its campaign, and the label allows for picking the best or worst of several. Labels: p &lt; 0.05 clear, &lt; 0.20 leans, otherwise consistent with normal variation. Counts are recorded ${esc(c.cfg.convNoun || 'conversions')}, not verified enquiries. Spend-level decisions also use the incremental (marginal cost vs ceiling), stop-rule and checkpoint checks once a ceiling is agreed.</span></div></div>${split}${table}</section>`;
   }
+
+  // Policy-based actions for the Spend & optimization area on the Google Ads page.
+  function spendPolicyActions(c) {
+    const r = spendChecks(c);
+    if (!r) return '';
+    const items = [];
+    const nm = s => s.type === 'device' ? s.name.charAt(0) + s.name.slice(1).toLowerCase() : 'Audience ' + s.name;
+    if (r.split) {
+      const s = r.split, cpcUp = s.cpcF > 1.05, rateWorse = s.label.includes('worse');
+      if (cpcUp || rateWorse) items.push({
+        head: cpcUp && !s.label.startsWith('clearly') ? `Look into the ${Math.round((s.cpcF - 1) * 100)}% rise in click price first` : rateWorse && s.label.startsWith('clearly') ? 'Fix the fall in booking starts per click' : 'Check what changed in cost per booking start',
+        ins: `Click price ×${s.cpcF.toFixed(2)}; booking starts per click ${s.label} (p = ${s.p.toFixed(2)}). ${s.verdict}`,
+        act: cpcUp ? 'Review bids, bid strategy and auction pressure for the period; hold spend until the cause is known. Check the booking flow only if the per-click part becomes clear.' : 'Check the booking flow, landing page and tracking; hold spend meanwhile.',
+        imp: 'To look into', sub: 'diagnostic' });
+    }
+    for (const s of r.segments.filter(x => x.label.includes('worse')).slice(0, 3)) {
+      const clear = s.label.startsWith('clearly');
+      items.push({
+        head: clear ? `Lower bids on ${nm(s)}` : `Don’t exclude ${nm(s)} yet`,
+        ins: `${n0(s.clicks)} clicks, ${(Math.round(s.conv * 10) / 10)} observed vs ${s.exp.toFixed(1)} expected against the rest of the campaign. ${s.single} on its own; ${s.label} after allowing for ${s.n} segments compared. ${s.share < 0.10 ? `Small lever: ${Math.round(s.share * 100)}% of spend.` : ''}`,
+        act: clear ? 'Apply a −20 to −30% bid adjustment (exclude only if it is clearly off-target); review after about 50–100 more clicks.' : 'Identify the segment and keep it. Review at the 28-day checkpoint; if still not clear, treat it as no material difference.',
+        imp: clear ? `~${Math.round(s.share * 100)}% of spend` : 'Hold', sub: clear ? 'affected spend' : 'review in 28 days' });
+    }
+    const flat = r.segments.filter(x => !x.label.includes('worse') && !x.label.includes('better')).length;
+    if (!items.length) return `<div class="area-checked">Policy 0.2 checks: nothing beyond normal variation${flat ? ` across ${flat} segments` : ''}.</div>`;
+    return `<div class="area-checked" style="margin-top:10px"><b>Policy 0.2 checks</b> (computed in code; booking starts, not verified enquiries)${flat ? ` · ${flat} other segment${flat === 1 ? '' : 's'} consistent with normal variation` : ''}</div><ol class="actlist oppl">${items.map(x => `<li><div class="opp"><span class="t opp-hd">${esc(x.head)}</span><div class="opp-sub"><span class="opp-k2">Insight</span><span>${esc(x.ins)}</span></div><div class="opp-sub"><span class="opp-k2">Action</span><span>${esc(x.act)}</span></div><div class="s"><span>Policy 0.2</span></div></div><div class="imp inv">${esc(x.imp)}<small>${esc(x.sub)}</small></div></li>`).join('')}</ol>`;
+  }

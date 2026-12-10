@@ -128,6 +128,7 @@
       else body = `${held.map(h => `<div class="held" style="margin-bottom:8px">${I.clock}<div><h4>On hold: ${esc(h.title)}</h4><p>${esc(h.text)}</p></div></div>`).join('')}${list.length ? `<ol class="actlist oppl">${list.map((r, i) => oppRow(c, Object.assign({}, r, { prevAfter: i > 0 && !!list[i - 1].after }))).join('')}</ol>` : ''}`;
       const ran = c.cfg.real ? (GF.checksRun(c.cfg)[a.id] || []) : [];
       if (ran.length) body += `<div class="area-checked">Checked: ${ran.map(k => esc(GF.PM_CHECKS[k] || k)).join(' · ')}</div>`;
+      if (a.id === 'spend' && id === 'gads' && c.cfg.real) body += spendPolicyActions(c);
       return `<div class="area ${covered ? '' : 'off'}" id="area-${a.id}"><div class="area-h"><span class="area-ico ${list.length ? 'open' : covered ? 'clear' : ''}" aria-hidden="true">${AREA_ICON[a.id] || i + 1}</span><div><b>${esc(a.name)}</b><span>${esc(a.q)}</span></div>${covered ? `<span class="chip ${list.length ? 'info' : 'good'}">${list.length} open</span>` : '<span class="chip neutral">Later</span>'}</div>${body}${a.id === 'measurement' && epw ? `<a class="area-link" href="#analytics/${ch.ep}">See the ${esc(ch.name)} endpoint in the Data Fox ${I.arrow}</a>` : ''}</div>`;
     }).join('');
     const cs = c.cfg.campaigns.filter(x => x.platform === id);
