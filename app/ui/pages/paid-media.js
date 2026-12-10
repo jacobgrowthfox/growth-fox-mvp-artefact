@@ -13,9 +13,9 @@
   };
   const AREAS = [
     { id: 'setup', name: 'Campaign & account setup', q: 'Is the account set up to spend budget well?', covered: ['gads', 'meta'] },
+    { id: 'spend', name: 'Spend & optimization', q: 'Is budget deployed efficiently within the channel?', covered: ['gads', 'meta'] },
     { id: 'creative', name: 'Creative & landing pages', q: 'Do ads earn attention and convert it?', covered: ['gads', 'meta'] },
     { id: 'audiences', name: 'Audiences & targeting', q: 'Are we reaching the right people, in the right places?', covered: ['gads', 'meta'] },
-    { id: 'spend', name: 'Spend & optimization', q: 'Is budget deployed efficiently within the channel?', covered: ['gads', 'meta'] },
   ];
   const areaOf = r => r.area || (r.agent === 'creative' ? 'creative' : r.kind === 'negative' ? 'setup' : 'spend');
   const RULE_NAME = { lc: 'last click, 7-day', lin: 'linear, 28-day', plat: 'as each platform claims' };
