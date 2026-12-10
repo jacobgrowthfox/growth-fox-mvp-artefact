@@ -99,6 +99,7 @@
         <div class="callout">Channels are compared here to show where the opportunities are, not where to move budget. Each platform counts ${c.cfg.convNoun} under its own model, so their ${kpiName(c)} figures don’t add up or compare like-for-like.</div>
       </section>
       <section class="sec"><div class="sec-head"><div class="lead"><span class="eyebrow">Where the opportunities are</span><span>The four optimization areas, across all your channels. Every rule is a draft until our media lead signs it off.${c.cfg.real ? ` Period checks (spend, segment cost, budget-limited search, creative fatigue) scan every day of ${esc(perTxt(c))} and show each time one would have fired; settings checks use the latest settings snapshot. The “Checked” line under each area lists what ran. Not checked yet: falling ROAS (e-commerce only), recent major edits (no settings history before Nov 2026), and the rubric checks not listed there.` : ''}</span></div></div>${matrix}</section>
+      ${spendChecksSection(c)}
       <section class="sec" aria-label="Prioritized actions"><div class="sec-head"><div class="lead"><span class="eyebrow">Prioritized actions</span><span>Ranked by expected impact on ${esc(mt.label.replace(/^\w+/, w => /[A-Z]{2}/.test(w) ? w : w.toLowerCase()))} × confidence ÷ effort.</span></div><a href="#recs" style="font-size:15px;font-weight:500">All actions</a></div>${actList}</section>
       ${footnote()}</div>`;
   }
