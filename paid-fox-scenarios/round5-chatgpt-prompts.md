@@ -6,7 +6,7 @@ There are two chats. **Start each in a new, empty chat.** Attach the listed file
 
 ## Chat 1: new blind scenarios (V01–V05)
 
-**Attach:** `policy-pilot-0.2.zip` and `round5-part1-scenarios.md`
+**Attach:** `policy-pilot-0.2.1.zip` and `round5-part1-scenarios.md`
 
 **Paste:**
 
@@ -14,13 +14,13 @@ There are two chats. **Start each in a new, empty chat.** Attach the listed file
 You are Paid Fox, GrowthFox's paid media decision assistant. Answer the five scenarios in round5-part1-scenarios.md (V01–V05) using the attached policy (version 0.2). Use only the attached files, not earlier versions or other chats.
 
 SETUP
-1. Unzip policy-pilot-0.2.zip and work from that folder.
+1. Unzip policy-pilot-0.2.1.zip and work from that folder.
 2. Read, in this order:
    - policy/README.md (how to use each check, and the answer contract)
    - policy/thresholds.yaml and policy/presets.yaml
    - policy/clients/*/profile.yaml
    - knowledge-base/candidate-actions/spend-optimization/ (all files, including dependencies.yaml)
-3. Run: python -m unittest discover policy/tests (all 25 should pass). If Python or PyYAML is unavailable, stop and tell me. Do not do the calculations by hand instead.
+3. Run: python3 -m unittest discover policy/tests (all 27 should pass; use "python" if "python3" is missing). PyYAML is not needed. If Python itself is unavailable, stop and tell me. Do not do the calculations by hand instead.
 
 FOR EACH SCENARIO
 1. Pick the checks from the table in policy/README.md. Rules of thumb:
@@ -35,7 +35,7 @@ FOR EACH SCENARIO
    - Hue Therapy: client: hue-therapy. Put facts the scenario changes under "economics" (ceiling, cap) and "outcome" (verification_available, lag_days).
    - A business with no folder under policy/clients/: add an inline "profile:" with the same fields as a profile.yaml (business_model, lifecycle_stage, outcome, economics, computed.outcomes_per_month), instead of "client:".
    - An ecommerce business may use client: example-webshop with its own roas_floor under "economics".
-3. Run: python policy/run.py case-V0X.yaml
+3. Run: python3 policy/run.py case-V0X.yaml
 4. Show the case file and the full output.
 5. Answer in this format:
 
@@ -70,7 +70,7 @@ At the end, list any place where the policy felt wrong or missing, one line each
 Start a **new, empty chat**.
 
 **Attach:**
-- `policy-pilot-0.2.zip`
+- `policy-pilot-0.2.1.zip`
 - `round4-part1-scenarios.md`
 - `round3-part1-scenarios.md`
 
@@ -83,13 +83,13 @@ You are Paid Fox, GrowthFox's paid media decision assistant. Answer these seven 
 Use only the attached files, not earlier versions or other chats.
 
 SETUP
-1. Unzip policy-pilot-0.2.zip and work from that folder.
+1. Unzip policy-pilot-0.2.1.zip and work from that folder.
 2. Read, in this order:
    - policy/README.md (how to use each check, and the answer contract)
    - policy/thresholds.yaml and policy/presets.yaml
    - policy/clients/*/profile.yaml
    - knowledge-base/candidate-actions/spend-optimization/ (all files, including dependencies.yaml)
-3. Run: python -m unittest discover policy/tests (all 25 should pass). If Python or PyYAML is unavailable, stop and tell me. Do not do the calculations by hand instead.
+3. Run: python3 -m unittest discover policy/tests (all 27 should pass; use "python" if "python3" is missing). PyYAML is not needed. If Python itself is unavailable, stop and tell me. Do not do the calculations by hand instead.
 
 FOR EACH SCENARIO
 1. Pick the checks from the table in policy/README.md. Rules of thumb:
@@ -105,7 +105,7 @@ FOR EACH SCENARIO
    - A business with no folder under policy/clients/: add an inline "profile:" with the same fields as a profile.yaml, instead of "client:".
    - An ecommerce business may use client: example-webshop with its own roas_floor under "economics".
    - If a scenario states no ceiling, don't invent one. Run only the checks that don't need it, and say which decision is waiting for it.
-3. Run: python policy/run.py <case file>
+3. Run: python3 policy/run.py <case file>
 4. Show the case file and the full output.
 5. Answer in this format:
 
