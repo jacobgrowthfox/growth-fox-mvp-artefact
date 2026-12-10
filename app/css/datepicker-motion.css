@@ -6,6 +6,7 @@ section[aria-label^="What you changed"] > .sec-head > .lead { flex: 1 1 360px; m
 .dp-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 .dp-btn:hover { border-color: var(--border-strong); }
 .dp-btn b { color: var(--fg); font-weight: 600; }
+.dp-menu { font-size: 14px; color: var(--fg); font-weight: 600; }
 .dp-btn svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
 .dp-btn svg.chev { width: 12px; height: 12px; }
 .dp-btn[aria-expanded="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }

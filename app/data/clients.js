@@ -156,6 +156,7 @@
       daysConnected: 90, spendWatchMin: 1000, convNoun: 'leads', convNounOne: 'lead', leadSource: 'conversions recorded by Google Ads',
       foxes: ['paid'], revModels: ['lead'],
       defaultRange: { from: '2024-09-01', to: '2025-04-30' }, // the period the header picker opens on
+      rangeMenu: ['default', '30', '7'], // a dropdown of these periods instead of the calendar picker
       // Account configuration read by the Campaign & account setup rules (engine/setup-actions.js). Rules stay generic; account facts live here.
       // null = not known yet: the rules treat it as an unknown prerequisite and surface the check, never assume it.
       account: {

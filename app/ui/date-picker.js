@@ -38,8 +38,26 @@
     }
     return `<div class="dp-m"><div class="dp-mh">${first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div><div class="dp-g">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div></div>`;
   }
+  // Clients with cfg.rangeMenu get a plain dropdown instead of the calendar: their own period plus fixed presets
+  // ('default' = cfg.defaultRange, else a DP_PRESETS key). Easier to flip between periods in a demo.
+  function rangeMenu(c, r) {
+    const opts = c.cfg.rangeMenu.map(k => {
+      const x = k === 'default' ? defaultRange(c) : presetRange(c, k); if (!x) return '';
+      const v = k === 'default' ? 'custom' : x.preset, label = k === 'default' ? rangeText(c, x) : `${dpLabel(c, x)} · ${rangeText(c, x)}`;
+      return `<option value="${esc(k)}" ${r.preset === v ? 'selected' : ''}>${esc(label)}</option>`;
+    }).join('');
+    return `<div class="dp"><select class="select dp-menu" data-range-menu aria-label="Date range">${opts}</select></div>`;
+  }
+  document.addEventListener('change', ev => {
+    if (!ev.target.matches || !ev.target.matches('[data-range-menu]')) return;
+    const c = ctx(), k = ev.target.value, r = k === 'default' ? defaultRange(c) : presetRange(c, k);
+    if (!r) return;
+    state.chgRange[c.cfg.id] = { preset: r.preset, from: r.from, to: r.to, cmp: 'prev' }; state.resSel = null;
+    render();
+  });
   function datePicker(c) {
     const r = chgRange(c), dp = state.dp || {};
+    if (c.cfg.rangeMenu) return rangeMenu(c, r);
     const btn = `<button type="button" class="dp-btn" data-dp="toggle" aria-expanded="${!!dp.open}" aria-haspopup="dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><span><b>${esc(dpLabel(c, r))}</b> · ${esc(rangeText(c, r))}${cmpOf(r) === 'prev' ? '' : `<small class="dp-vs"> · ${cmpOf(r) === 'yoy' ? 'vs last year' : 'no comparison'}</small>`}</span><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3 3 3-3"/></svg></button>`;
     if (!dp.open) return `<div class="dp">${btn}</div>`;
     const days = c.hist.days, last = days[c.hist.n - 1].date, firstD = days[0].date;
