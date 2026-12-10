@@ -160,5 +160,5 @@
     const el = pendingGoto && document.getElementById('rec-' + pendingGoto);
     pendingGoto = null;
     const areaEl = state.scrollArea && document.getElementById('area-' + state.scrollArea); state.scrollArea = null;
-    if (el) el.scrollIntoView({ block: 'start' }); else if (areaEl) areaEl.scrollIntoView({ block: 'start' }); else window.scrollTo({ top: 0 });
+    if (el) el.scrollIntoView({ block: 'start' }); else if (areaEl) { if (areaEl.tagName === 'DETAILS') areaEl.open = true; areaEl.scrollIntoView({ block: 'start' }); } else window.scrollTo({ top: 0 });
   }

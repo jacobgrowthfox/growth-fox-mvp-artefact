@@ -119,6 +119,13 @@ details.wk summary { cursor: pointer; font-size: 14px; font-weight: 500; color: 
 .area { border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: grid; gap: 10px; }
 .area.off { background: var(--bg); border-style: dashed; }
 .area-h { display: flex; gap: 12px; align-items: flex-start; }
+details.area { display: block; }
+details.area > summary { list-style: none; cursor: pointer; }
+details.area > summary::-webkit-details-marker { display: none; }
+.area-body { display: grid; gap: 10px; margin-top: 10px; }
+.area-chev { flex: none; width: 10px; height: 10px; margin: 6px 2px 0 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+details.area:not([open]) .area-chev { transform: rotate(-45deg); }
+details.area > summary:focus-visible { outline: 2px solid var(--c, #333); outline-offset: 4px; border-radius: 8px; }
 .area-h > div { flex: 1; min-width: 0; }
 .area-h b { display: block; font-size: 16px; font-weight: 600; }
 .area-h span:not(.chip):not(.area-n):not(.area-ico) { font-size: 13px; color: var(--muted); }
