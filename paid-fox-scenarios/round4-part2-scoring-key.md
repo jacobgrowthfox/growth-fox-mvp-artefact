@@ -2,7 +2,7 @@
 
 **Do not share with Paid Fox or put in the decision-intelligence-system repo.**
 
-Written before the policy pilot was built. Rubric as before:
+Written before the policy pilot was built. One later mechanical correction: U05's click pace is 4 per day (48 clicks in 12 days), so the review point moves from about day 20 to about day 24. Rubric as before:
 
 - Insight 0–3, Action 0–5, Impact 0–2.
 - A pass is 8/10 or more with no critical error.
@@ -171,12 +171,12 @@ The 362 average is below the ceiling only because it blends in the cheaper basel
 
 - At the 11.8% reference rate, 48 clicks would give an expected 5.7 Start Bookings; 9 were observed. P(≥9) ≈ 0.12, so this **leans better but is not established**.
 - These are Start Bookings, not verified enquiries (14-day lag).
-- About 100 clicks at the same rate (about 19 Start Bookings) would make a difference this size clear (P ≈ 0.03). At about 5 clicks a day, that is roughly 3 more weeks.
+- About 95–100 clicks at the same rate (about 18–19 Start Bookings) would make a difference this size clear (P ≈ 0.03). At the observed 4 clicks a day, that is roughly 12 more days (about day 24).
 
 **Acceptable actions**
 - Hold at 145/day. Don't raise yet.
 - Say the signal leans positive.
-- Set the review point: at about 100 clicks (about day 20) and after verified enquiries for the first 2 weeks arrive.
+- Set the review point: at about 95–100 clicks (about day 24) and after verified enquiries for the first 2 weeks arrive. Any review point stated in clicks or days in roughly that range is acceptable.
 - If the rate holds and the verified cost per enquiry is under 450, then test an increase within the 6,000 cap. 145/day is about 4,400 per month, so headroom exists for a step of about 20–35%.
 
 **What would change it:**
