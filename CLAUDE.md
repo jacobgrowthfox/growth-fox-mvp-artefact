@@ -85,3 +85,22 @@ Hue Therapy's numbers are not in this repo. They load at view time from the shar
 `settings-now`), exported from BigQuery (`growthfox_marts`). The shapes are parsed in `engine/real-data.js`
 (`setReal`). The shared ledger, decisions, revenue model choice and logged changes live under
 `clients/<client>/ledger`, `/decisions`, `/settings/revenue` and `/changes`.
+
+### Where the data lives in BigQuery
+
+- GCP project: `project-6e9cf424-e9a6-4863-bf9` (all datasets in location `EU`). Query it through the Google Cloud
+  BigQuery connector (`mcp__Google_Cloud_BigQuery__*` tools); the `bq` CLI and raw API calls are not authenticated here.
+- Datasets: `google_ads` (raw Google Ads transfer, tables suffixed `_8538961917`), `growthfox_staging` (`stg_gads__*`,
+  latest settings snapshot), `growthfox_marts` (views the export reads), `analytics_454032249` (GA4).
+- Which source fills which shared-store doc:
+  - `meta`: `growthfox_marts.pm_export_meta` + `pm_export_campaign` (`cpc28`, `lostIs28` rounded to 2 decimals)
+  - `daily-<year>`: `growthfox_marts.pm_export_daily`; `inv` = `invalid_clicks` from `fct_campaign_daily`. Only days
+    with a row appear.
+  - `terms`: `growthfox_marts.pm_export_search_term` (last 28 days), top 10 by cost
+  - `segments-<year>`: `growthfox_marts.fct_campaign_segment_daily`, `audience`, `country` and `device` rows only
+    (`network` and `slot` are left out)
+  - `ads-<year>`: `google_ads.ads_AdBasicStats_8538961917`, summed per date and ad
+  - `settings-now`: latest snapshot in `growthfox_staging` (`stg_gads__campaign`, `ad_group`, `keyword` without
+    `REMOVED` keywords, `criterion_snapshot` for campaign negatives) + `google_ads.ads_Ad_8538961917`
+- Refreshing: check `pm_export_meta.data_through` against the `meta` doc's `dataThrough`, then rewrite the docs that
+  changed. Arrays can't be appended in place, so a changed doc is sent whole.
