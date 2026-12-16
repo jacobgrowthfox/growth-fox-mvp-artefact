@@ -49,8 +49,8 @@ server.listen(0, '127.0.0.1', async () => {
     expect('legacy cards are not labelled while the flag is off', await page.locator('.rec .chip', { hasText: /^Legacy$/ }).count() === 0);
 
     // 3. Turn it on
-    await page.evaluate(() => { location.hash = '#flag/dis/on'; }); await settle();
-    expect('#flag/dis/on lands on All actions', (await page.evaluate(() => location.hash)) === '#recs');
+    await page.evaluate(() => { location.hash = '#dis-on'; }); await settle();
+    expect('#dis-on lands on All actions', (await page.evaluate(() => location.hash)) === '#recs');
     expect('three DIS cards render', await page.locator('.dis-rec').count() === 3);
     expect('legacy cards are labelled "Legacy"', await page.locator('.rec:not(.dis-rec) .chip', { hasText: /^Legacy$/ }).count() > 0);
 

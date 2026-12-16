@@ -1,7 +1,7 @@
   /* ---------- Decision Intelligence System (DIS) cards: the recommendation contract, behind a flag ----------
      Renders recommendations in the DIS format (decision-intelligence-system ADR 0003,
      delivery/schema/recommendation.schema.json) next to the existing (legacy) cards on All actions.
-     Off by default. Turn on with #flag/dis/on, off with #flag/dis/off (kept in this browser).
+     Off by default. Turn on with #dis-on, off with #dis-off (kept in this browser; claude.ai passes only a plain #name to the page).
      Rules this renderer keeps:
        - Every number it prints comes from figures[].display as given. It never computes, rounds or reformats one.
        - Impact and confidence come from the document; nothing is derived here.
@@ -169,7 +169,7 @@
   // Click actions with data-act="dis-…" (called from ui/events.js)
   function disAct(b, act) {
     const key = b.dataset.key;
-    if (act === 'dis-flag') { disFlag(b.dataset.k === 'on'); render(); toast(state.disCards ? 'DIS preview on.' : 'DIS preview hidden. Turn it back on with #flag/dis/on.'); return; }
+    if (act === 'dis-flag') { disFlag(b.dataset.k === 'on'); render(); toast(state.disCards ? 'DIS preview on.' : 'DIS preview hidden. Turn it back on with #dis-on.'); return; }
     if (act === 'dis-goto') {
       const el = [...document.querySelectorAll('.dis-rec')].find(x => x.dataset.recId === b.dataset.rec);
       if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); else toast('That recommendation isn’t in this preview yet.');

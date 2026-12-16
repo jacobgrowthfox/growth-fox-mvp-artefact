@@ -45,7 +45,7 @@ Everything that gets published lives in `app/`. Paths in `app/` are the publishe
   per page), `render.js` (`render()`, fox motion, toast), `events.js` (click/submit/change handlers, `route()`),
   `boot.js` (start-up: shared store connection and first route). **`boot.js` must stay last.**
   `dis-cards.js` renders recommendations in the DIS contract format (ADR 0003 in decision-intelligence-system) on All
-  actions, behind a flag that is off by default: `#flag/dis/on` and `#flag/dis/off`. Numbers come only from
+  actions, behind a flag that is off by default: `#dis-on` and `#dis-off`. Numbers come only from
   `figures[].display`; decisions are written as `decision` and kept in this browser (`gf.dis.decisions`).
 
 ### How the scripts fit together

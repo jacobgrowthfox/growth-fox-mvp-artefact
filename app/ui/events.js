@@ -152,7 +152,7 @@
   });
   function route() {
     let [h, sub, sub2] = location.hash.replace('#', '').split('/');
-    if (h === 'flag' && sub === 'dis') { disFlag(sub2 !== 'off'); history.replaceState(null, '', '#recs'); h = 'recs'; sub = null; } // the DIS cards preview (ui/dis-cards.js)
+    if (h === 'dis-on' || h === 'dis-off') { disFlag(h === 'dis-on'); history.replaceState(null, '', '#recs'); h = 'recs'; sub = null; } // the DIS cards preview (ui/dis-cards.js)
     if (h === 'tracking') { h = 'analytics'; sub = null; history.replaceState(null, '', '#analytics'); } // Tracking health now lives on the Data Fox page
     state.page = PAGES.includes(h) ? h : 'overview';
     state.ep = state.page === 'analytics' && sub ? sub : null;
