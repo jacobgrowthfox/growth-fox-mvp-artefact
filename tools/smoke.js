@@ -27,7 +27,8 @@ const ROUTES = ['overview', 'paid', 'paid/gads', 'paid/meta', 'analytics', 'anal
   'param/ga4/purchase.currency', 'engineer', 'recs', 'ledger', 'brief', 'action/ps-neg', 'action/hist-h1'];
 // hue-therapy is a real client: outside claude.ai it shows its waiting page, so it runs twice: once as is, and once with the
 // local fixture shaped like its export (invented numbers, tools/fixtures/hue-therapy.js) so its Stage 1 pages render.
-const CLIENTS = ['nordlys', 'flamehouse', 'hue-therapy', 'hue-therapy+fixture'];
+// nordlys+dis runs with the DIS cards preview switched on (ui/dis-cards.js; tools/dis-test.js checks the cards themselves).
+const CLIENTS = ['nordlys', 'flamehouse', 'hue-therapy', 'hue-therapy+fixture', 'nordlys+dis'];
 const END = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - 864e5; })();
 
 server.listen(0, '127.0.0.1', async () => {
@@ -39,7 +40,8 @@ server.listen(0, '127.0.0.1', async () => {
     const [client, fx] = run.split('+');
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
-    if (fx) await page.addInitScript(d => { window.__gfFixture = { 'hue-therapy': d }; }, makeDocs({ endT: END }));
+    if (fx === 'fixture') await page.addInitScript(d => { window.__gfFixture = { 'hue-therapy': d }; }, makeDocs({ endT: END }));
+    if (fx === 'dis') await page.addInitScript(() => { try { localStorage.setItem('gf.flag.disCards', 'true'); } catch (e) {} });
     page.on('pageerror', e => errors.push(`${run} #${page.url().split('#')[1]}: ${e.message}`));
     page.on('console', m => { if (m.type() === 'error') errors.push(`${run} console: ${m.text()}`); });
     await page.addInitScript(c => { try { localStorage.setItem('gf.client', JSON.stringify(c)); } catch (e) {} }, client);
