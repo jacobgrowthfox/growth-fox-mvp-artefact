@@ -27,6 +27,7 @@
     }
     const b = ev.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'back') { if (history.length > 1) { ev.preventDefault(); history.back(); } return; }
+    if (b.dataset.act.startsWith('dis-')) { disAct(b, b.dataset.act); return; } // DIS cards (ui/dis-cards.js)
     const c = ctx(); const id = b.dataset.id; const act = b.dataset.act; const now = Date.now();
     if (act === 'brief') { downloadBrief(c); return; }
     if (act === 'doneview') { state.doneView = b.dataset.k; render(); return; }
@@ -104,6 +105,7 @@
   });
   document.addEventListener('submit', ev => {
     const tf = ev.target;
+    if (tf.dataset && tf.dataset.form === 'dis-reject') { ev.preventDefault(); disReject(tf); return; }
     if (tf.dataset && (tf.dataset.form === 'ctxnote' || tf.dataset.form === 'closeticket')) {
       ev.preventDefault();
       if (ledgerMode === 'readonly') { toast('You can view this ledger, but not change it.'); return; }
@@ -150,6 +152,7 @@
   });
   function route() {
     let [h, sub, sub2] = location.hash.replace('#', '').split('/');
+    if (h === 'flag' && sub === 'dis') { disFlag(sub2 !== 'off'); history.replaceState(null, '', '#recs'); h = 'recs'; sub = null; } // the DIS cards preview (ui/dis-cards.js)
     if (h === 'tracking') { h = 'analytics'; sub = null; history.replaceState(null, '', '#analytics'); } // Tracking health now lives on the Data Fox page
     state.page = PAGES.includes(h) ? h : 'overview';
     state.ep = state.page === 'analytics' && sub ? sub : null;
