@@ -107,3 +107,43 @@ li.after .imp { opacity: .75; }
 .todo.soft { background: transparent; border: 1px solid var(--divider); font-weight: 400; color: var(--ink-2); font-size: 14px; padding: 10px 14px; }
 .todo.soft .todo-k { color: var(--faint); font-size: 11px; }
 .todo.soft svg { color: var(--faint); }
+
+/* Decision Intelligence System cards (ui/dis-cards.js): reuse .rec, add the state, basis and evidence blocks */
+.dis-wrap { display: grid; gap: 16px; margin-bottom: 8px; }
+.dis-wrap > .sec-head { margin-bottom: 0; }
+.dis-legacy-h { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--divider); }
+.dis-rec .qual-note { margin-top: 2px; }
+.dis-state { display: grid; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--warn-soft); }
+.dis-state.dis-blocked { background: var(--bad-soft); }
+.dis-state .eyebrow { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+.dis-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dis-list li { display: grid; grid-template-columns: minmax(92px, max-content) 1fr; gap: 10px; align-items: start; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.dis-list li .chip { justify-content: center; }
+.dis-list li > div { display: grid; gap: 4px; min-width: 0; }
+.dis-list b { color: var(--fg); font-weight: 600; }
+.dis-list code, .dis-ev code, .dis-sec code, .dis-state code { font-size: 12.5px; background: var(--seg); border-radius: 5px; padding: 1px 6px; overflow-wrap: anywhere; }
+.dis-expr { justify-self: start; }
+.dis-figs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
+.dis-figs b { color: var(--fg); font-weight: 600; }
+.dis-basis-t { font-size: 13px; color: var(--muted); }
+.dis-sec { border: 1px solid var(--divider); border-radius: 12px; padding: 0 16px; }
+.dis-sec > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: var(--fg); }
+.dis-sec[open] { padding-bottom: 14px; }
+.dis-sec[open] > summary { margin-bottom: 4px; }
+.dis-sub { display: grid; gap: 8px; margin-top: 10px; }
+.dis-sub .eyebrow { font-size: 12px; }
+.dis-note { margin: 0; font-size: 13px; color: var(--muted); }
+.dis-cap { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.dis-figlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dis-figlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: 14px; color: var(--ink-2); padding-bottom: 6px; border-bottom: 1px solid var(--divider); }
+.dis-figlist li:last-child { border-bottom: 0; padding-bottom: 0; }
+.dis-figlist b { color: var(--fg); font-weight: 600; text-align: right; }
+.dis-figlist small { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.dis-ev { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.dis-ev blockquote { margin: 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--divider); font-size: 14.5px; color: var(--fg); line-height: 1.5; }
+.dis-src { display: block; margin: 4px 0 0 15px; font-size: 13px; color: var(--muted); }
+.dis-rej { font-size: 12px; padding: 2px 9px; }
+.dis-json { max-height: 320px; overflow: auto; margin: 8px 0 0; padding: 12px; background: var(--bg); border-radius: 10px; font-size: 12px; line-height: 1.45; white-space: pre; }
+@media (max-width: 560px) { .dis-list li { grid-template-columns: 1fr; } }
+.dis-rec .btn:disabled { opacity: .4; cursor: not-allowed; }
+.dis-noappr { font-size: 13px; color: var(--muted); align-self: center; }
