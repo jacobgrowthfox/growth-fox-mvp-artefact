@@ -26,6 +26,9 @@
         const v = d && d.exists && d.data() ? d.data().model : null;
         if (v) { state.revModel = state.revModel || {}; state.revModel[cfg.id] = v; render(); }
       }, () => {});
+      db.collection(`clients/${cfg.id}/context`).onSnapshot(snap => { // business-context answers (ui/next-actions.js)
+        const o = {}; for (const x of snap.docs) o[x.id] = x.data(); pmCtxShared(cfg.id, o); render();
+      }, () => {});
       db.collection(`clients/${cfg.id}/decisions`).onSnapshot(snap => {
         const o = {}; for (const x of snap.docs) o[x.id] = x.data().value; shared[cfg.id].qdec = o; render();
       }, () => {});

@@ -53,6 +53,20 @@ server.listen(0, '127.0.0.1', async () => {
       if (len < 100) errors.push(`${run} #${r}: page rendered almost nothing (${len} characters)`);
       pages++;
     }
+    // Paid Media Fox: open diagnostics, expand every card, answer a question, switch reporting periods
+    await page.evaluate(() => { location.hash = 'paid'; });
+    await page.waitForTimeout(50);
+    for (const sel of ['[data-pm="diag"]', '[data-pm="range"][data-k="7"]', '[data-pm="range"][data-k="90"]', '[data-pm="range"][data-k="ytd"]', '[data-pm="answer"][data-k="no"]', '[data-pm="range"][data-k="30"]']) {
+      await page.evaluate(s => document.querySelector(s)?.click(), sel); await page.waitForTimeout(30);
+    }
+    const n = await page.evaluate(() => document.querySelectorAll('[data-pm="more"]').length);
+    for (let k = 0; k < n; k++) { await page.evaluate(k => document.querySelectorAll('[data-pm="more"]')[k]?.click(), k); await page.waitForTimeout(20); }
+    if (run === 'hue-therapy+fixture') {
+      const got = await page.evaluate(() => ({ cards: document.querySelectorAll('.pmc').length, open: document.querySelectorAll('.pmd').length, diag: !!document.querySelector('#pm-diag-b:not([hidden]) .pm-diag-part') }));
+      if (got.cards !== 9 || got.open !== 9 || !got.diag) errors.push(`${run} #paid: expected 9 prototype cards, all expandable, and diagnostics; got ${JSON.stringify(got)}`);
+    }
+    await page.evaluate(() => { try { localStorage.removeItem('gf.context.hue-therapy'); localStorage.removeItem('gf.pmRange'); } catch (e) {} });
+    pages++;
     await ctx.close();
   }
   await browser.close();
